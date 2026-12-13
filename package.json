@@ -2,15 +2,27 @@
   "name": "ash-styles",
   "private": true,
   "version": "1.0.0",
-  "description": "Ash Styles — hairstyling booking, payments and business platform",
-  "workspaces": ["server", "client"],
+  "description": "Ash Styles \u2014 hairstyling booking, payments and business platform",
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "dev": "npm run dev --workspace server & npm run dev --workspace client",
-    "build": "npm run build --workspace client && npm run build --workspace server",
-    "start": "npm run start --workspace server",
-    "test": "npm run test --workspace server",
-    "db:migrate": "npm run db:migrate --workspace server",
-    "db:seed": "npm run db:seed --workspace server"
+    "setup": "npm install && npm run db:migrate && npm run db:seed:demo",
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:seed": "npm run db:seed -w server",
+    "db:seed:demo": "npm run db:seed:demo -w server",
+    "db:reset:demo": "npm exec -w server -- prisma migrate reset --force --skip-seed && npm run db:seed:demo"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
 }

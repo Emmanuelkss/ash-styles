@@ -1,0 +1,68 @@
+import { Clock, CreditCard, Info, Timer } from "lucide-react";
+import { PageHeader } from "../components/PageHeader";
+import { ButtonLink } from "../components/ui";
+import { useI18n } from "../i18n";
+import { money } from "../lib/format";
+import { useDepositLabel, usePageTitle, useSettings } from "../lib/hooks";
+
+export function PolicyList({ compact }: { compact?: boolean }) {
+  const { t, L, lang } = useI18n();
+  const { data: s } = useSettings();
+  const deposit = useDepositLabel();
+  if (!s) return null;
+  const extra = L(s.policyFr, s.policyEn).split("\n").filter(Boolean);
+  const blocks = [
+    {
+      icon: CreditCard,
+      title: t("policies.deposit"),
+      lines: [t("policies.depositText", { deposit }), !s.payments.depositRefundable && t("policies.depositNonRefundable"), t("policies.depositDeducted")].filter(Boolean) as string[],
+    },
+    { icon: Clock, title: t("policies.cancellation"), lines: [t("policies.cancellationText", { hours: s.payments.cancellationHours })] },
+    {
+      icon: Timer,
+      title: t("policies.late"),
+      lines: s.payments.lateFeeTiers.map((tier) => t("policies.lateTier", { minutes: tier.minutes, fee: money(tier.feeCents, lang, s.currency) })),
+    },
+    ...(extra.length ? [{ icon: Info, title: t("policies.other"), lines: extra }] : []),
+  ].filter((b) => b.lines.length);
+  return (
+    <div className={compact ? "space-y-4" : "grid gap-5 md:grid-cols-2"}>
+      {blocks.map(({ icon: Icon, title, lines }) => (
+        <div key={title} className={compact ? "flex gap-3" : "card p-7"}>
+          <span className={compact ? "mt-0.5 text-pink-deep" : "mb-4 flex size-12 items-center justify-center rounded-2xl bg-blush text-ink"}>
+            <Icon className="size-5" />
+          </span>
+          <div>
+            <h3 className={compact ? "text-sm font-semibold" : "font-display text-2xl"}>{title}</h3>
+            <ul className={compact ? "mt-1 space-y-0.5 text-sm text-ink/70" : "mt-3 space-y-2 text-ink/75"}>
+              {lines.map((l) => (
+                <li key={l} className="flex gap-2">
+                  <span className="text-pink">★</span>
+                  {l}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function Policies() {
+  const { t } = useI18n();
+  usePageTitle(t("policies.title"));
+  return (
+    <div>
+      <PageHeader eyebrow={t("nav.policies")} title={t("policies.title")} text={t("policies.text")} />
+      <div className="container-page py-16">
+        <PolicyList />
+        <div className="mt-12 text-center">
+          <ButtonLink to="/booking" variant="pink" size="lg">
+            {t("nav.book")}
+          </ButtonLink>
+        </div>
+      </div>
+    </div>
+  );
+}

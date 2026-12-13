@@ -326,8 +326,8 @@ async function seedCore() {
     for (const [si, s] of c.services.entries()) await upsertService(cat.id, s, si);
   }
 
-  const adminEmail = (process.env.ADMIN_EMAIL ?? (DEMO ? "admin@ashstyles.demo" : "")).toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD ?? (DEMO ? "AshStyles2026!" : "");
+  const adminEmail = (process.env.ADMIN_EMAIL || (DEMO ? "admin@ashstyles.demo" : "")).toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || (DEMO ? "AshStyles2026!" : "");
   if (adminEmail && adminPassword) {
     await prisma.user.upsert({
       where: { email: adminEmail },

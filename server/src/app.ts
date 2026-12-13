@@ -39,7 +39,7 @@ export function createApp() {
           frameSrc: ["https://www.google.com", "https://maps.google.com"],
           connectSrc: ["'self'"],
           formAction: ["'self'"],
-          upgradeInsecureRequests: env.isProd ? [] : null,
+          upgradeInsecureRequests: env.cookieSecure ? [] : null,
         },
       },
       crossOriginEmbedderPolicy: false,

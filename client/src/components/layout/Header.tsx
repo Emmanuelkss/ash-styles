@@ -1,0 +1,155 @@
+import clsx from "clsx";
+import { CalendarHeart, LayoutDashboard, LogOut, Menu, User, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useI18n } from "../../i18n";
+import { useAuth } from "../../lib/auth";
+import { ButtonLink } from "../ui";
+
+export function LangSwitch({ className, dark }: { className?: string; dark?: boolean }) {
+  const { lang, setLang } = useI18n();
+  return (
+    <div className={clsx("flex rounded-full p-0.5 text-xs font-bold", dark ? "bg-white/10" : "bg-ink/5", className)} role="group" aria-label="Language">
+      {(["fr", "en"] as const).map((l) => (
+        <button
+          key={l}
+          onClick={() => setLang(l)}
+          aria-pressed={lang === l}
+          className={clsx("rounded-full px-2.5 py-1 uppercase transition", lang === l ? "bg-pink text-ink" : dark ? "text-white/70 hover:text-white" : "text-ink/60 hover:text-ink")}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Header() {
+  const { t } = useI18n();
+  const { me, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const links = [
+    { to: "/", label: t("nav.home"), end: true },
+    { to: "/services", label: t("nav.services") },
+    { to: "/gallery", label: t("nav.gallery") },
+    { to: "/about", label: t("nav.about") },
+    { to: "/contact", label: t("nav.contact") },
+  ];
+
+  return (
+    <header className={clsx("sticky top-0 z-50 transition-all duration-300", scrolled || open ? "bg-ink/95 shadow-lift backdrop-blur-md" : "bg-ink")}>
+      <div className="container-page flex h-[72px] items-center justify-between gap-4">
+        <Link to="/" className="flex shrink-0 items-center" aria-label="Ash Styles — accueil">
+          <img src="/brand/logo.png" alt="Ash Styles" className="h-11 w-auto" width={95} height={44} />
+        </Link>
+
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          {links.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end={l.end}
+              className={({ isActive }) => clsx("relative rounded-full px-4 py-2 text-sm font-medium transition", isActive ? "text-pink" : "text-white/80 hover:text-white")}
+            >
+              {l.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <LangSwitch dark className="hidden sm:flex" />
+          {me ? (
+            <div className="hidden items-center gap-1 md:flex">
+              {me.role === "ADMIN" && (
+                <Link to="/admin" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white">
+                  <LayoutDashboard className="size-4" /> {t("nav.admin")}
+                </Link>
+              )}
+              <Link to="/account" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white">
+                <User className="size-4" /> {t("nav.account")}
+              </Link>
+              <button
+                onClick={async () => {
+                  await logout();
+                  navigate("/");
+                }}
+                className="rounded-full p-2 text-white/60 hover:text-white"
+                aria-label={t("nav.logout")}
+                title={t("nav.logout")}
+              >
+                <LogOut className="size-4" />
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white md:flex">
+              <User className="size-4" /> {t("nav.login")}
+            </Link>
+          )}
+          <ButtonLink to="/booking" variant="pink" size="sm" className="hidden sm:inline-flex">
+            <CalendarHeart className="size-4" /> {t("nav.book")}
+          </ButtonLink>
+          <button className="rounded-full p-2 text-white lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={open ? t("nav.close") : t("nav.menu")} aria-expanded={open}>
+            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="animate-fade-in border-t border-white/10 lg:hidden">
+          <nav className="container-page flex flex-col gap-1 py-4" aria-label="Mobile">
+            {links.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                end={l.end}
+                className={({ isActive }) => clsx("rounded-2xl px-4 py-3.5 text-lg font-medium", isActive ? "bg-white/10 text-pink" : "text-white/90")}
+              >
+                {l.label}
+              </NavLink>
+            ))}
+            <div className="my-2 h-px bg-white/10" />
+            {me?.role === "ADMIN" && (
+              <Link to="/admin" className="flex items-center gap-2 rounded-2xl px-4 py-3.5 text-white/90">
+                <LayoutDashboard className="size-5" /> {t("nav.admin")}
+              </Link>
+            )}
+            {me ? (
+              <>
+                <Link to="/account" className="flex items-center gap-2 rounded-2xl px-4 py-3.5 text-white/90">
+                  <User className="size-5" /> {t("nav.account")}
+                </Link>
+                <button onClick={() => logout()} className="flex items-center gap-2 rounded-2xl px-4 py-3.5 text-left text-white/70">
+                  <LogOut className="size-5" /> {t("nav.logout")}
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="flex items-center gap-2 rounded-2xl px-4 py-3.5 text-white/90">
+                <User className="size-5" /> {t("nav.login")}
+              </Link>
+            )}
+            <div className="mt-3 flex items-center justify-between gap-3 px-1">
+              <LangSwitch dark />
+              <ButtonLink to="/booking" variant="pink" className="flex-1">
+                <CalendarHeart className="size-4" /> {t("nav.book")}
+              </ButtonLink>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

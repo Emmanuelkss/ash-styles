@@ -41,8 +41,13 @@ bookingRouter.post("/quote", bookingLimiter, async (req, res) => {
   res.json(await buildQuote(data, settings, { loyaltyRewardsAvailable: await loyaltyFor(req.user?.id) }));
 });
 
-async function durationFor(serviceId: string, ids: string[]) {
+async function durationFor(serviceId: string, ids: string[], excludeAppointmentId?: string) {
   const settings = await getSettings();
+  if (excludeAppointmentId) {
+    // Rescheduling: keep the appointment's own duration.
+    const a = await prisma.appointment.findUnique({ where: { id: excludeAppointmentId }, select: { startAt: true, endAt: true } });
+    if (a) return { duration: Math.round((a.endAt.getTime() - a.startAt.getTime()) / 60_000), settings };
+  }
   const q = await buildQuote({ serviceId, optionIds: ids }, settings).catch(async (e) => {
     // Missing required options should not block browsing the calendar.
     if (e?.code === "OPTION_REQUIRED") return buildQuote({ serviceId, optionIds: [] }, { ...settings }).catch(() => null);
@@ -54,13 +59,13 @@ async function durationFor(serviceId: string, ids: string[]) {
 
 bookingRouter.get("/availability/month", async (req, res) => {
   const q = query(req, z.object({ serviceId: z.string().max(40), optionIds, month: z.string().regex(/^\d{4}-\d{2}$/), exclude: z.string().max(40).optional() }));
-  const { duration, settings } = await durationFor(q.serviceId, q.optionIds);
+  const { duration, settings } = await durationFor(q.serviceId, q.optionIds, q.exclude);
   res.json({ durationMinutes: duration, timezone: settings.timezone, days: await availabilityForMonth(q.month, duration, settings, q.exclude) });
 });
 
 bookingRouter.get("/availability/day", async (req, res) => {
   const q = query(req, z.object({ serviceId: z.string().max(40), optionIds, date: z.string().regex(DATE_RE), exclude: z.string().max(40).optional() }));
-  const { duration, settings } = await durationFor(q.serviceId, q.optionIds);
+  const { duration, settings } = await durationFor(q.serviceId, q.optionIds, q.exclude);
   const slots = await slotsForDate(q.date, duration, settings, { excludeAppointmentId: q.exclude });
   res.json({ durationMinutes: duration, timezone: settings.timezone, slots: slots.map((s) => s.toISOString()) });
 });

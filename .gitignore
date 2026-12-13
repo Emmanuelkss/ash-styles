@@ -8,3 +8,6 @@ server/tmp/
 *.log
 .DS_Store
 coverage/
+*.tsbuildinfo
+
+!client/.env.development

@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/dm-sans";
+
+@theme {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+
+  --color-ink: #17111a;
+  --color-ink-soft: #2a1f27;
+  --color-plum: #3a2530;
+  --color-mauve: #8f6772;
+  --color-mauve-light: #b493a0;
+  --color-pink: #f188a7;
+  --color-pink-deep: #e0648b;
+  --color-blush: #f7d5d4;
+  --color-blush-soft: #fbe8e8;
+  --color-cream: #fbf6f3;
+  --color-sand: #f2e9e4;
+  --color-line: #eadfe2;
+  --color-success: #2f8f6a;
+  --color-warning: #c58a1b;
+  --color-danger: #c4415b;
+
+  --shadow-soft: 0 1px 2px rgb(23 17 26 / 0.04), 0 8px 24px -8px rgb(23 17 26 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(23 17 26 / 0.05), 0 20px 40px -16px rgb(23 17 26 / 0.25);
+  --shadow-glow: 0 0 0 1px rgb(241 136 167 / 0.3), 0 12px 40px -8px rgb(241 136 167 / 0.45);
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.4s ease both;
+  --animate-scale-in: scale-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+    font-feature-settings: "ss01";
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: var(--color-pink);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-pink-deep);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.22em] text-mauve; }
+  .card { @apply rounded-3xl bg-white shadow-soft ring-1 ring-line/70; }
+  .skeleton {
+    background: linear-gradient(90deg, #f2e9e4 0px, #fbf6f3 120px, #f2e9e4 240px);
+    background-size: 800px 100%;
+    @apply animate-shimmer rounded-xl;
+  }
+  .star-divider::before { content: "★"; @apply text-pink; }
+  .text-gradient {
+    background: linear-gradient(100deg, #f188a7 10%, #f7d5d4 60%, #f188a7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reveal.is-visible { opacity: 1; transform: none; }
+}
