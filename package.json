@@ -8,7 +8,7 @@
     "client"
   ],
   "scripts": {
-    "setup": "npm install && npm run db:migrate && npm run db:seed:demo",
+    "setup": "npm install && npm run db:generate && npm run db:migrate && npm run db:seed:demo",
     "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client && npm run build -w server",
     "start": "npm run start -w server",
@@ -17,7 +17,8 @@
     "db:migrate": "npm run db:migrate -w server",
     "db:seed": "npm run db:seed -w server",
     "db:seed:demo": "npm run db:seed:demo -w server",
-    "db:reset:demo": "npm exec -w server -- prisma migrate reset --force --skip-seed && npm run db:seed:demo"
+    "db:reset:demo": "npm exec -w server -- prisma migrate reset --force --skip-seed && npm run db:generate && npm run db:seed:demo",
+    "db:generate": "npm run db:generate -w server"
   },
   "engines": {
     "node": ">=20"

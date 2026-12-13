@@ -18,8 +18,8 @@ git clone https://github.com/Emmanuelkss/ash-styles.git
 cd ash-styles
 
 docker compose up -d                      # starts PostgreSQL
-cp server/.env.example server/.env        # default values work for the demo
-npm run setup                             # installs, creates the tables, loads demo data
+cp server/.env.example server/.env        # Windows cmd: copy server\.env.example server\.env
+npm run setup                             # installs, generates the DB client, creates tables, loads demo data
 npm run dev                               # starts the site
 ```
 
@@ -33,6 +33,7 @@ Open **http://localhost:5173**.
 The login page also shows these accounts while demo mode is on. The admin dashboard is at **http://localhost:5173/admin**.
 
 - Emails are not sent in the demo: they are saved as HTML files in `server/tmp/emails/` so you can open them.
+- If you see “@prisma/client did not initialize yet”, run `npm run db:generate`, then `npm run db:seed:demo`.
 - `npm run db:reset:demo` wipes the database and reloads fresh demo data.
 - No Docker? Install PostgreSQL 16, create a user `ash` / password `ash` and a database `ash_styles`, or change `DATABASE_URL` in `server/.env`.
 

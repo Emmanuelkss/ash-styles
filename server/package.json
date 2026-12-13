@@ -13,7 +13,9 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "db:seed:demo": "tsx --env-file-if-exists=.env prisma/seed.ts --demo",
-    "admin:create": "tsx --env-file-if-exists=.env scripts/create-admin.ts"
+    "admin:create": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
+    "db:generate": "prisma generate",
+    "postinstall": "prisma generate"
   },
   "license": "UNLICENSED",
   "dependencies": {
