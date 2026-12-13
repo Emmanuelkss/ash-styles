@@ -1,9 +1,14 @@
 import type { Prisma } from "@prisma/client";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import PDFDocument from "pdfkit";
 import { formatMoney } from "../lib/money.js";
 import { prisma } from "../lib/prisma.js";
 import { formatAppointment } from "../lib/time.js";
 import { getSettings } from "./settings.js";
+
+// Brand logo (transparent PNG), at server/assets/logo.png in both src and dist layouts.
+const LOGO = fileURLToPath(new URL("../../assets/logo.png", import.meta.url));
 
 export interface ReceiptData {
   business: { name: string; address: string; phone: string | null; email: string | null; gstNumber: string | null; qstNumber: string | null };
@@ -116,9 +121,13 @@ export function renderReceiptPdf(number: string, issuedAt: Date, data: ReceiptDa
 
   // Header band
   doc.rect(0, 0, doc.page.width, 110).fill(INK);
-  star(doc, 70, 55, 22);
-  doc.fillColor(PINK).font("Helvetica-Bold").fontSize(24).text(data.business.name.toUpperCase(), 100, 38);
-  doc.fillColor("#f8dbe4").font("Helvetica").fontSize(9).text("HAIR BY ASH", 101, 66, { characterSpacing: 3 });
+  if (existsSync(LOGO)) {
+    doc.image(LOGO, 46, 16, { height: 78 });
+  } else {
+    star(doc, 70, 55, 22);
+    doc.fillColor(PINK).font("Helvetica-Bold").fontSize(24).text(data.business.name.toUpperCase(), 100, 38);
+    doc.fillColor("#f8dbe4").font("Helvetica").fontSize(9).text("HAIR BY ASH", 101, 66, { characterSpacing: 3 });
+  }
   doc.fillColor("#ffffff").font("Helvetica-Bold").fontSize(16).text(L("REÇU", "RECEIPT"), 350, 36, { width: 212, align: "right" });
   doc.font("Helvetica").fontSize(10).text(number, 350, 58, { width: 212, align: "right" });
 

@@ -47,8 +47,7 @@ function layout(brand: Brand, lang: Lang, title: string, bodyHtml: string): stri
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid ${C.line}">
 <tr><td style="background:${C.ink};padding:28px 32px;text-align:center">
-<div style="font-family:Georgia,'Times New Roman',serif;font-size:28px;letter-spacing:2px;color:${C.pink};font-weight:700">&#9733; ${esc(brand.businessName.toUpperCase())}</div>
-<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:4px;color:${C.blush};margin-top:6px">HAIR BY ASH</div>
+<img src="${esc(env.APP_URL.replace(/\/$/, ""))}/brand/logo-email.png" width="200" alt="${esc(brand.businessName)} · Hair by Ash" style="display:block;margin:0 auto;width:200px;max-width:70%;height:auto;border:0;color:${C.pink};font-family:Georgia,serif;font-size:24px">
 </td></tr>
 <tr><td style="padding:32px;font-family:Arial,sans-serif;color:${C.ink};font-size:15px;line-height:1.6">
 <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:26px;margin:0 0 16px;color:${C.ink}">${esc(title)}</h1>

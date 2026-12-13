@@ -1,4 +1,5 @@
 import { Clock, CreditCard, Info, Timer } from "lucide-react";
+import { Flyer } from "../components/brand";
 import { PageHeader } from "../components/PageHeader";
 import { ButtonLink } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -56,7 +57,10 @@ export default function Policies() {
     <div>
       <PageHeader eyebrow={t("nav.policies")} title={t("policies.title")} text={t("policies.text")} />
       <div className="container-page py-16">
-        <PolicyList />
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+          <PolicyList />
+          <Flyer src="/brand/policies.jpg" alt={t("policies.title")} className="lg:sticky lg:top-28" />
+        </div>
         <div className="mt-12 text-center">
           <ButtonLink to="/booking" variant="pink" size="lg">
             {t("nav.book")}

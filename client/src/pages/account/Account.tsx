@@ -1,3 +1,4 @@
+import { LoyaltyCardArt } from "../../components/brand";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { CalendarPlus, ChevronRight, Download, Gift, MailWarning } from "lucide-react";
@@ -57,6 +58,9 @@ function LoyaltyCard({ stamps, rewards }: { stamps: number; rewards: number }) {
           <p className="font-display text-xl text-mauve italic">{t("account.loyalty")}</p>
           <span className="text-xs font-bold text-mauve">{t("account.loyaltyProgress", { n: stamps, total })}</span>
         </div>
+        {total === 5 ? (
+          <LoyaltyCardArt stamps={stamps} className="mt-4 !rounded-2xl" />
+        ) : (
         <div className="mt-4 flex flex-wrap gap-2">
           {Array.from({ length: total }).map((_, i) => (
             <div key={i} className={clsx("flex size-11 items-center justify-center rounded-full bg-white", i < stamps && "shadow-soft")}>
@@ -65,6 +69,7 @@ function LoyaltyCard({ stamps, rewards }: { stamps: number; rewards: number }) {
           ))}
           <div className="flex size-11 items-center justify-center rounded-full bg-ink text-sm font-bold text-pink">{s.loyalty.rewardPercent}%</div>
         </div>
+        )}
         <p className="mt-4 text-sm text-ink/80">
           {rewards > 0 ? (
             <span className="flex items-center gap-2 font-semibold text-ink">

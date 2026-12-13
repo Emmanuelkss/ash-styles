@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
+import { BrandFlyers } from "../components/brand";
 import { ServiceCard } from "../components/ServiceCard";
 import { EmptyState, ErrorState, Skeleton } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -65,6 +66,7 @@ export default function Services() {
             </section>
           ))}
         </div>
+        {!isLoading && active === "all" && <BrandFlyers />}
       </div>
     </div>
   );

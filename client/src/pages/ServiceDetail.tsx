@@ -1,4 +1,5 @@
-import { CalendarCheck, Clock, Info, PackageOpen } from "lucide-react";
+import { WhatToBring } from "../components/brand";
+import { CalendarCheck, Clock, Info } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ServiceCard } from "../components/ServiceCard";
@@ -87,15 +88,9 @@ export default function ServiceDetail() {
               </div>
             ))}
 
-            {bring && (
-              <div className="mt-8 flex gap-4 rounded-3xl bg-blush-soft p-5">
-                <PackageOpen className="mt-0.5 size-5 shrink-0 text-mauve" />
-                <div>
-                  <p className="font-semibold">{t("services.whatToBring")}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink/75">{bring}</p>
-                </div>
-              </div>
-            )}
+            <div className="mt-8">
+              <WhatToBring slug={service.slug} text={bring} />
+            </div>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink to={`/booking?service=${service.slug}`} variant="pink" size="lg" className="flex-1">

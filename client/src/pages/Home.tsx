@@ -1,3 +1,4 @@
+import { LoyaltyCardArt } from "../components/brand";
 import { ArrowRight, CalendarCheck, Gem, HeartHandshake, Scissors, Sparkles, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ServiceCard } from "../components/ServiceCard";
@@ -232,17 +233,21 @@ function Loyalty() {
           </ButtonLink>
         </div>
         <div className="flex items-center justify-center bg-blush p-10 sm:p-14">
-          <div className="w-full max-w-sm rounded-3xl bg-[#f7d5d4] p-6 shadow-lift ring-8 ring-mauve/90">
-            <p className="text-center font-display text-3xl text-mauve italic">Loyalty Card</p>
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              {Array.from({ length: n }).map((_, i) => (
-                <div key={i} className="flex aspect-square items-center justify-center rounded-full bg-white shadow-soft">
-                  <StarIcon className={`size-7 ${i < 3 ? "text-pink" : "text-mauve/25"}`} />
-                </div>
-              ))}
-              <div className="flex aspect-square items-center justify-center rounded-full bg-ink font-display text-xl text-pink shadow-soft">{s.loyalty.rewardPercent}%</div>
+          {n === 5 ? (
+            <LoyaltyCardArt stamps={3} className="w-full max-w-lg -rotate-2 transition duration-500 hover:rotate-0" />
+          ) : (
+            <div className="w-full max-w-sm rounded-3xl bg-[#f7d5d4] p-6 shadow-lift ring-8 ring-mauve/90">
+              <p className="text-center font-display text-3xl text-mauve italic">Loyalty Card</p>
+              <div className="mt-6 grid grid-cols-3 gap-3">
+                {Array.from({ length: n }).map((_, i) => (
+                  <div key={i} className="flex aspect-square items-center justify-center rounded-full bg-white shadow-soft">
+                    <StarIcon className={`size-7 ${i < 3 ? "text-pink" : "text-mauve/25"}`} />
+                  </div>
+                ))}
+                <div className="flex aspect-square items-center justify-center rounded-full bg-ink font-display text-xl text-pink shadow-soft">{s.loyalty.rewardPercent}%</div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

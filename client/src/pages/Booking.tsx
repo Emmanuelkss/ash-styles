@@ -1,6 +1,7 @@
+import { WhatToBring } from "../components/brand";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, CreditCard, Gift, Info, Tag, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, CreditCard, Gift, Tag, User } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -349,15 +350,7 @@ export default function Booking() {
                     </fieldset>
                   );
                 })}
-              {L(service.whatToBringFr, service.whatToBringEn) && (
-                <div className="flex gap-3 rounded-3xl bg-blush-soft p-5 text-sm">
-                  <Info className="mt-0.5 size-4 shrink-0 text-mauve" />
-                  <p>
-                    <span className="font-semibold">{t("services.whatToBring")} : </span>
-                    {L(service.whatToBringFr, service.whatToBringEn)}
-                  </p>
-                </div>
-              )}
+              <WhatToBring slug={service.slug} text={L(service.whatToBringFr, service.whatToBringEn)} compact />
               <div className="flex justify-between">
                 <Button variant="outline" onClick={() => setStep(1)}>
                   <ArrowLeft className="size-4" /> {t("common.back")}
