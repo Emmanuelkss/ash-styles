@@ -27,7 +27,8 @@ enum OptionGroupKind {
 }
 
 enum AppointmentStatus {
-  PENDING_PAYMENT // slot held while the customer pays
+  REQUESTED // booked without online payment; owner confirms once the deposit is received
+  PENDING_PAYMENT // slot held while the customer pays online
   CONFIRMED
   COMPLETED
   CANCELLED
@@ -463,11 +464,11 @@ model BusinessSettings {
   policyEn             String?
 
   // Taxes (Québec: GST 5% + QST 9.975%). Off until the business is registered.
-  taxesEnabled Boolean @default(false)
-  gstRateBps   Int     @default(500) // basis points: 500 = 5.00%
-  qstRateBps   Int     @default(998) // 9.975% rounds to 998 bps; exact handled in code
-  gstNumber    String?
-  qstNumber    String?
+  taxesEnabled   Boolean @default(false)
+  gstRatePercent Float   @default(5)
+  qstRatePercent Float   @default(9.975)
+  gstNumber      String?
+  qstNumber      String?
 
   // Loyalty card
   loyaltyEnabled        Boolean @default(true)
