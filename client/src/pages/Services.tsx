@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import { useSearchParams } from "react-router-dom";
-import { PageHeader } from "../components/PageHeader";
-import { BrandFlyers } from "../components/brand";
+import { PriceHero } from "../components/brand";
 import { ServiceCard } from "../components/ServiceCard";
 import { EmptyState, ErrorState, Skeleton } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -20,7 +19,7 @@ export default function Services() {
 
   return (
     <div ref={ref}>
-      <PageHeader eyebrow={t("services.eyebrow")} title={t("services.title")} text={deposit ? t("services.text", { deposit }) : undefined} />
+      <PriceHero deposit={deposit || undefined} />
       <div className="sticky top-[72px] z-30 border-b border-line bg-cream/90 backdrop-blur-md">
         <div className="container-page flex gap-2 overflow-x-auto py-3">
           {[{ slug: "all", nameFr: t("services.filterAll"), nameEn: t("services.filterAll") }, ...categories].map((c) => (
@@ -66,7 +65,6 @@ export default function Services() {
             </section>
           ))}
         </div>
-        {!isLoading && active === "all" && <BrandFlyers />}
       </div>
     </div>
   );

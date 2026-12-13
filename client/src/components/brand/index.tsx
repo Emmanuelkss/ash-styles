@@ -1,4 +1,5 @@
-import { PackageOpen } from "lucide-react";
+import { CalendarCheck, Maximize2, PackageOpen } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useI18n } from "../../i18n";
 import { Modal } from "../ui";
@@ -111,6 +112,70 @@ export function BrandFlyers() {
         <Flyer src="/brand/price-list.jpg" alt={t("brand.priceListTitle")} />
         <Flyer src="/brand/what-you-need.jpg" alt={t("brand.whatYouNeedTitle")} />
       </div>
+    </section>
+  );
+}
+
+/** Services page hero: Ash's price list flyer front and centre. */
+export function PriceHero({ deposit }: { deposit?: string }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <section className="relative overflow-hidden bg-ink text-white">
+      <img src="/placeholders/hero.svg" alt="" className="absolute inset-0 size-full object-cover opacity-15" />
+      <div className="absolute -top-32 right-[8%] size-[28rem] rounded-full bg-pink/25 blur-3xl" />
+      <div className="absolute -bottom-40 left-[-5%] size-96 rounded-full bg-mauve/30 blur-3xl" />
+      <div className="container-page relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_1.05fr]">
+        <div>
+          <p className="eyebrow animate-fade-up !text-blush">
+            <span className="text-pink">★</span> {t("brand.priceListEyebrow")}
+          </p>
+          <h1 className="mt-4 animate-fade-up text-5xl font-light [animation-delay:60ms] sm:text-6xl xl:text-7xl">
+            {t("brand.heroTitleA")} <span className="text-gradient whitespace-nowrap italic">{t("brand.heroTitleB")}</span>
+          </h1>
+          <p className="mt-5 max-w-xl animate-fade-up text-lg leading-relaxed text-white/70 [animation-delay:120ms]">{t("brand.heroText")}</p>
+          {deposit && (
+            <p className="mt-6 inline-flex animate-fade-up items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-blush ring-1 ring-white/15 [animation-delay:160ms]">
+              ★ {t("services.text", { deposit })}
+            </p>
+          )}
+          <div className="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:200ms]">
+            <Link to="/booking" className="inline-flex h-12 items-center gap-2 rounded-full bg-pink px-6 font-semibold text-ink shadow-glow transition hover:bg-pink-deep hover:text-white">
+              <CalendarCheck className="size-5" /> {t("brand.heroBook")}
+            </Link>
+            <button type="button" onClick={() => setOpen("/brand/price-list.jpg")} className="inline-flex h-12 items-center gap-2 rounded-full px-6 font-semibold ring-1 ring-white/25 transition hover:bg-white/10">
+              <Maximize2 className="size-4" /> {t("brand.heroSeeList")}
+            </button>
+            <button type="button" onClick={() => setOpen("/brand/what-you-need.jpg")} className="inline-flex h-12 items-center gap-2 rounded-full px-6 font-semibold text-blush transition hover:bg-white/10">
+              <PackageOpen className="size-4" /> {t("brand.whatYouNeedTitle")}
+            </button>
+          </div>
+        </div>
+        <div className="relative mx-auto w-full max-w-xl animate-fade-up [animation-delay:150ms]">
+          <button
+            type="button"
+            onClick={() => setOpen("/brand/what-you-need.jpg")}
+            className="absolute -right-2 top-10 hidden w-[58%] rotate-6 overflow-hidden rounded-[1.75rem] opacity-90 shadow-lift ring-1 ring-white/10 transition duration-500 hover:rotate-3 hover:opacity-100 sm:block"
+            aria-label={t("brand.whatYouNeedTitle")}
+          >
+            <img src="/brand/what-you-need.jpg" alt="" width={500} height={500} className="block w-full" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen("/brand/price-list.jpg")}
+            className="group relative block w-full overflow-hidden rounded-[2rem] shadow-[0_30px_80px_-20px_rgba(241,136,167,0.55)] ring-2 ring-pink/40 transition duration-500 hover:-translate-y-1 sm:w-[82%] sm:-rotate-3 sm:hover:rotate-0"
+            aria-label={t("brand.heroSeeList")}
+          >
+            <img src="/brand/price-list.jpg" alt={t("brand.priceListTitle")} width={500} height={500} className="block w-full" />
+            <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white opacity-0 backdrop-blur transition group-hover:opacity-100">
+              <Maximize2 className="size-3.5" /> {t("brand.heroSeeList")}
+            </span>
+          </button>
+        </div>
+      </div>
+      <Modal open={!!open} onClose={() => setOpen(null)} size="lg">
+        {open && <img src={open} alt="" className="mx-auto w-full max-w-[640px] rounded-2xl" />}
+      </Modal>
     </section>
   );
 }
