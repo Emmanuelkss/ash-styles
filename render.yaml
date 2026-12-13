@@ -23,7 +23,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: APP_URL
-        sync: false # https://ashstyles.com
+        sync: false # https://www.ashstyles.com (the address Render redirects to)
       - key: ADMIN_EMAILS
         sync: false
       - key: STORAGE_DRIVER

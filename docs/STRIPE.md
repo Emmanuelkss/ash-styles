@@ -31,7 +31,7 @@ Other test cards: `4000 0000 0000 9995` (declined), `4000 0025 0000 3155` (asks 
 1. Finish activating your Stripe account (business details, bank account for payouts).
 2. Switch to **Live mode** and copy the live **Secret key** (`sk_live_…`).
 3. **Developers → Webhooks → Add endpoint**:
-   - URL: `https://ashstyles.com/api/stripe/webhook` (also shown in *Admin → Paramètres → Paiements*)
+   - URL: `https://www.ashstyles.com/api/stripe/webhook` (also shown in *Admin → Paramètres → Paiements*)
    - Events:
      - `checkout.session.completed`
      - `checkout.session.async_payment_succeeded`

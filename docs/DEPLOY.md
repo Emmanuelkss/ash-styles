@@ -19,7 +19,7 @@ Copy them from [`server/.env.example`](../server/.env.example). The important on
 ```env
 NODE_ENV=production
 DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DB
-APP_URL=https://ashstyles.com
+APP_URL=https://www.ashstyles.com
 JWT_SECRET=<a long random string: openssl rand -base64 48>
 SMTP_HOST=... SMTP_PORT=587 SMTP_USER=... SMTP_PASS=...
 EMAIL_FROM="Ash Styles <rendez-vous@ashstyles.com>"
@@ -37,7 +37,7 @@ The repo has a ready-made [`render.yaml`](../render.yaml): a web service and a P
 
 1. Sign in to [render.com](https://render.com) with GitHub and allow access to `Emmanuelkss/ash-styles`.
 2. **New → Blueprint**, pick the repo. Render reads `render.yaml` and asks for the secret values:
-   - `APP_URL`: your address, e.g. `https://ashstyles.com` (the `…onrender.com` address at first)
+   - `APP_URL`: your address, e.g. `https://www.ashstyles.com` (the address the site redirects to) (the `…onrender.com` address at first)
    - `ADMIN_EMAILS`: the admin emails, comma-separated
    - `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`: from your email provider (Resend: host `smtp.resend.com`, user `resend`, password = API key)
    - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`: live keys (see [STRIPE.md](STRIPE.md))
@@ -47,8 +47,8 @@ The repo has a ready-made [`render.yaml`](../render.yaml): a web service and a P
    - **A Record**, host `@`, value Render's IP address
    - **CNAME Record**, host `www`, value `ash-styles.onrender.com` (your service's address)
 
-   Click **Verify** in Render once DNS has updated (minutes to a few hours). HTTPS is automatic. Set `APP_URL=https://ashstyles.com`.
-6. Create the live Stripe webhook to `https://ashstyles.com/api/stripe/webhook`.
+   Click **Verify** in Render once DNS has updated (minutes to a few hours). HTTPS is automatic. Set `APP_URL=https://www.ashstyles.com`.
+6. Create the live Stripe webhook to `https://www.ashstyles.com/api/stripe/webhook`.
 
 ## Without Docker
 
