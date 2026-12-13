@@ -1,3 +1,4 @@
+import { env } from "../config/env.js";
 import type { BusinessSettings, PrismaClient, Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 
@@ -59,6 +60,7 @@ export async function publicSettings() {
       depositRefundable: s.depositRefundable,
       allowPayInFull: s.allowPayInFull,
       allowOnlineBalance: s.allowOnlineBalance,
+      onlineEnabled: env.stripeEnabled,
       cancellationHours: s.cancellationHours,
       refundOnTimelyCancel: s.refundOnTimelyCancel,
       lateFeeTiers: lateFeeTiers(s),

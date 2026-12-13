@@ -116,6 +116,7 @@ export interface PublicSettings {
     depositRefundable: boolean;
     allowPayInFull: boolean;
     allowOnlineBalance: boolean;
+    onlineEnabled: boolean;
     cancellationHours: number;
     refundOnTimelyCancel: boolean;
     lateFeeTiers: LateFeeTier[];
@@ -196,6 +197,9 @@ export interface Appointment {
   cancelIsLate?: boolean;
   canReschedule?: boolean;
   canReview?: boolean;
+  holdExpiresAt?: string | null;
+  canPayDeposit?: boolean;
+  canPayBalance?: boolean;
   customerCompletedVisits?: number;
   loyaltyStamps?: number;
   loyaltyRewards?: number;

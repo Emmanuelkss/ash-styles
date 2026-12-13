@@ -1,12 +1,16 @@
 import { Router } from "express";
 import { z } from "zod";
 import { badRequest, forbidden, notFound } from "../lib/errors.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../lib/prisma.js";
 import { DATE_RE } from "../lib/time.js";
 import { bookingLimiter, formLimiter } from "../middleware/security.js";
 import { body, query } from "../middleware/validate.js";
 import { availabilityForMonth, slotsForDate } from "../services/availability.js";
-import { canAccess, cancelAppointment, createBooking, findByReference, hoursUntil, rescheduleAppointment } from "../services/booking.js";
+import { env } from "../config/env.js";
+import { canAccess, cancelAppointment, createBooking, fallbackToManualDeposit, findByReference, hoursUntil, rescheduleAppointment } from "../services/booking.js";
+import { createCheckout } from "../services/stripe.js";
+import { paidCents as paidOf } from "../services/notifications.js";
 import { buildQuote } from "../services/pricing.js";
 import { receiptPdfByNumber } from "../services/receipts.js";
 import { getSettings } from "../services/settings.js";
@@ -86,7 +90,18 @@ bookingRouter.post("/bookings", bookingLimiter, async (req, res) => {
       acceptPolicies: z.literal(true, { errorMap: () => ({ message: "Please accept the policies" }) }),
     }),
   );
-  const { appointment, manageToken } = await createBooking(data, { userId: req.user?.id });
+  const online = env.stripeEnabled;
+  const { appointment, manageToken, quote } = await createBooking(data, { userId: req.user?.id, online });
+  if (appointment.status === "PENDING_PAYMENT") {
+    try {
+      const checkout = await createCheckout(appointment.id, quote.payInFull ? "FULL" : "DEPOSIT", { returnToken: manageToken });
+      return res.status(201).json({ reference: appointment.reference, status: appointment.status, manageToken, checkoutUrl: checkout.url });
+    } catch (err) {
+      logger.error({ err }, "checkout could not start, falling back to manual deposit");
+      const a = await fallbackToManualDeposit(appointment.id, manageToken);
+      return res.status(201).json({ reference: a.reference, status: a.status, manageToken, checkoutError: true });
+    }
+  }
   res.status(201).json({ reference: appointment.reference, status: appointment.status, manageToken });
 });
 
@@ -111,6 +126,9 @@ bookingRouter.get("/bookings/:reference", async (req, res) => {
     cancelIsLate: hours < s.cancellationHours,
     canReschedule: active && s.allowSelfReschedule && hours >= s.cancellationHours,
     canReview: a.status === "COMPLETED" && !a.review,
+    holdExpiresAt: a.status === "PENDING_PAYMENT" ? a.holdExpiresAt : null,
+    canPayDeposit: env.stripeEnabled && a.status === "PENDING_PAYMENT" && (!a.holdExpiresAt || a.holdExpiresAt.getTime() > Date.now() + 60_000),
+    canPayBalance: env.stripeEnabled && s.allowOnlineBalance && ["CONFIRMED", "COMPLETED"].includes(a.status) && a.totalCents + a.lateFeeCents - paidOf(a) >= 50,
   });
 });
 
@@ -125,6 +143,14 @@ bookingRouter.post("/bookings/:reference/reschedule", bookingLimiter, async (req
   const a = await loadAccessible(String(req.params.reference), token, req);
   await rescheduleAppointment(a.id, startAt, "customer");
   res.json({ ok: true });
+});
+
+/** Starts (or restarts) an online payment: the deposit of a pending booking, or the balance later. */
+bookingRouter.post("/bookings/:reference/checkout", bookingLimiter, async (req, res) => {
+  const { token, kind } = body(req, accessSchema.extend({ kind: z.enum(["DEPOSIT", "FULL", "BALANCE"]).default("DEPOSIT") }));
+  const a = await loadAccessible(String(req.params.reference), token, req);
+  const checkout = await createCheckout(a.id, kind, { returnToken: token, returnTo: kind === "BALANCE" ? "manage" : "confirmed" });
+  res.json({ checkoutUrl: checkout.url });
 });
 
 bookingRouter.post("/bookings/:reference/review", formLimiter, async (req, res) => {

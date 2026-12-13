@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
 import { formatMoney } from "../lib/money.js";
 import { prisma } from "../lib/prisma.js";
+import { decryptToken } from "../lib/tokens.js";
 import { formatAppointment } from "../lib/time.js";
 import * as T from "../emails/templates.js";
 import { sendEmail } from "./email.js";
@@ -65,7 +66,7 @@ function emailData(a: Loaded, s: BusinessSettings, token?: string): T.Appointmen
     paidCents: paid,
     balanceCents: Math.max(0, a.totalCents + a.lateFeeCents - paid),
     depositCents: a.depositCents,
-    manageUrl: manageUrl(a.reference, token),
+    manageUrl: manageUrl(a.reference, token ?? decryptToken(a.manageTokenEnc)),
     policyLines: policyLines(s, lang),
   };
 }
@@ -104,6 +105,11 @@ export async function notifyBookingConfirmed(appointmentId: string) {
   await sendEmail({ to: a.customer.email, ...r, template: "booking-confirmed", replyTo: s.email ?? undefined });
 }
 
+async function tokenFor(reference: string) {
+  const a = await prisma.appointment.findUnique({ where: { reference }, select: { manageTokenEnc: true } });
+  return decryptToken(a?.manageTokenEnc);
+}
+
 export async function sendReceiptEmail(receiptNumber: string) {
   const found = await receiptPdfByNumber(receiptNumber);
   if (!found) return;
@@ -121,7 +127,7 @@ export async function sendReceiptEmail(receiptNumber: string) {
     when: formatAppointment(new Date(data.appointment.startAt), data.timezone, lang),
     balanceCents: data.totals.balanceCents,
     method: `${paymentKindLabel(data.payment.kind, lang)} · ${data.payment.method}`,
-    receiptUrl: manageUrl(data.appointment.reference),
+    receiptUrl: manageUrl(data.appointment.reference, await tokenFor(data.appointment.reference)),
   });
   const ok = await sendEmail({
     to: data.customer.email,

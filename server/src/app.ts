@@ -17,6 +17,7 @@ import { adminRouter } from "./routes/admin/index.js";
 import { authRouter } from "./routes/auth.js";
 import { bookingRouter } from "./routes/booking.js";
 import { publicRouter } from "./routes/public.js";
+import { stripeWebhookRouter } from "./routes/stripeWebhook.js";
 import { UPLOAD_ROOT } from "./services/storage.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +53,8 @@ export function createApp() {
         serializers: { req: (r) => ({ method: r.method, url: r.url }), res: (r) => ({ statusCode: r.statusCode }) },
       }));
 
+  // Stripe webhooks need the raw request body (signature check): mounted before the JSON parser.
+  app.use("/api/stripe/webhook", stripeWebhookRouter);
   app.use(express.json({ limit: "200kb" }));
   app.use(cookieParser());
 

@@ -10,6 +10,7 @@ import { CircleDollarSign, Hourglass, PiggyBank, Undo2 } from "lucide-react";
 import { api, qs } from "../../lib/api";
 import { dollars, onAdminError, toCents } from "../../lib/admin";
 import { dateShort, money } from "../../lib/format";
+import { useSettings } from "../../lib/hooks";
 import type { PaymentStatus } from "../../lib/types";
 
 interface Row {
@@ -57,13 +58,14 @@ export default function Payments() {
   const doRefund = useMutation({
     mutationFn: () => api.post(`/admin/payments/${refund!.id}/refund`, { amountCents: toCents(amount), reason: reason || undefined }),
     onSuccess: () => {
-      toast.success("Remboursement enregistré, la cliente a été avisée.");
+      toast.success(refund?.provider === "STRIPE" ? "Remboursement envoyé à Stripe. La cliente sera avisée dès sa confirmation." : "Remboursement enregistré, la cliente a été avisée.");
       setRefund(null);
       qc.invalidateQueries({ queryKey: ["admin"] });
     },
     onError: onAdminError,
   });
 
+  const online = !!useSettings().data?.payments.onlineEnabled;
   return (
     <div>
       <AdminTitle title="Paiements" subtitle="Historique des transactions, soldes et remboursements." />
@@ -74,7 +76,9 @@ export default function Payments() {
         <StatCard icon={Undo2} label="Remboursé" value={money(data?.summary.refundedCents ?? 0, "fr")} />
       </div>
       <div className="mb-4 rounded-2xl bg-blush-soft p-4 text-sm text-ink/80">
-        Paiement en ligne par carte (Stripe) : prévu pour la prochaine phase. Pour l'instant, enregistrez les dépôts et soldes reçus (Interac, comptant, terminal) depuis la fiche du rendez-vous : un reçu PDF est envoyé automatiquement.
+        {online
+          ? "Les paiements par carte (Stripe) s'ajoutent automatiquement. Les paiements reçus hors ligne (Interac, comptant, terminal) s'enregistrent depuis la fiche du rendez-vous. Un reçu PDF est envoyé dans les deux cas."
+          : "Paiement en ligne par carte : non configuré (voir Paramètres › Paiements). Enregistrez les dépôts et soldes reçus (Interac, comptant, terminal) depuis la fiche du rendez-vous : un reçu PDF est envoyé automatiquement."}
       </div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">

@@ -230,6 +230,7 @@ model Appointment {
   loyaltyStampGiven Boolean @default(false)
 
   manageTokenHash  String    @unique // guest access to the booking
+  manageTokenEnc   String? // same token, encrypted (AES-256-GCM) so later emails can include a working link
   cancelledAt      DateTime?
   cancelReason     String?
   cancelledBy      String? // "customer" | "admin" | "system"

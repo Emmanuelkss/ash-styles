@@ -2,7 +2,7 @@ import type { Appointment, Prisma } from "@prisma/client";
 import { badRequest, conflict, notFound } from "../lib/errors.js";
 import { logger } from "../lib/logger.js";
 import { prisma } from "../lib/prisma.js";
-import { bookingReference, randomToken, sha256 } from "../lib/tokens.js";
+import { bookingReference, encryptToken, randomToken, sha256 } from "../lib/tokens.js";
 import { isSlotAvailable } from "./availability.js";
 import { restoreReward, awardStamp } from "./loyalty.js";
 import { notifyBookingConfirmed, notifyBookingCreated, notifyCancelled, notifyRescheduled, paidCents, sendReceiptEmail } from "./notifications.js";
@@ -62,8 +62,9 @@ export interface CreatedBooking {
  * Creates a booking. Without online payments the slot is reserved as
  * REQUESTED and the owner confirms it once the deposit is received.
  */
-export async function createBooking(input: CreateBookingInput, opts: { userId?: string; admin?: boolean; status?: "REQUESTED" | "CONFIRMED" } = {}): Promise<CreatedBooking> {
+export async function createBooking(input: CreateBookingInput, opts: { userId?: string; admin?: boolean; status?: "REQUESTED" | "CONFIRMED"; online?: boolean } = {}): Promise<CreatedBooking> {
   const settings = await getSettings();
+  const holdUntil = new Date(Date.now() + Math.max(30, settings.holdMinutes) * 60_000);
   const manageToken = randomToken(24);
 
   const result = await prisma.$transaction(
@@ -76,13 +77,15 @@ export async function createBooking(input: CreateBookingInput, opts: { userId?: 
       const free = await isSlotAvailable(input.startAt, quote.durationMinutes, settings, { db: tx, ignoreRules: opts.admin });
       if (!free) throw conflict("SLOT_TAKEN", "This time slot is no longer available. Please choose another one.");
 
-      const status = opts.status ?? (quote.dueNowCents === 0 ? "CONFIRMED" : "REQUESTED");
+      // Online payments: hold the slot while the client pays on Stripe.
+      const status = opts.status ?? (quote.dueNowCents === 0 ? "CONFIRMED" : opts.online ? "PENDING_PAYMENT" : "REQUESTED");
       const appointment = await tx.appointment.create({
         data: {
           reference: bookingReference(),
           customerId: customer.id,
           serviceId: quote.serviceId,
           status,
+          holdExpiresAt: status === "PENDING_PAYMENT" ? holdUntil : null,
           startAt: input.startAt,
           endAt: new Date(input.startAt.getTime() + quote.durationMinutes * 60_000),
           notes: input.notes?.trim() || null,
@@ -99,6 +102,7 @@ export async function createBooking(input: CreateBookingInput, opts: { userId?: 
           promotionId: quote.promotionId,
           loyaltyRewardUsed: quote.loyaltyRewardUsed,
           manageTokenHash: sha256(manageToken),
+          manageTokenEnc: encryptToken(manageToken),
           options: {
             create: quote.options.map((o) => ({
               optionId: o.optionId,
@@ -119,7 +123,8 @@ export async function createBooking(input: CreateBookingInput, opts: { userId?: 
     { isolationLevel: "Serializable", timeout: 15_000 },
   );
 
-  notifyBookingCreated(result.appointment.id, manageToken).catch((err) => logger.error({ err }, "booking email failed"));
+  // Online bookings are announced once the payment succeeds (webhook).
+  if (result.appointment.status !== "PENDING_PAYMENT") notifyBookingCreated(result.appointment.id, manageToken).catch((err) => logger.error({ err }, "booking email failed"));
   return { ...result, manageToken };
 }
 
@@ -288,4 +293,11 @@ export async function recordManualRefund(paymentId: string, amountCents: number,
   const { notifyRefund } = await import("./notifications.js");
   notifyRefund(refund.id).catch((err) => logger.error({ err }, "refund email failed"));
   return refund;
+}
+
+/** Online checkout could not start (Stripe unreachable): fall back to a manual deposit request. */
+export async function fallbackToManualDeposit(appointmentId: string, manageToken: string) {
+  const a = await prisma.appointment.update({ where: { id: appointmentId }, data: { status: "REQUESTED", holdExpiresAt: null } });
+  notifyBookingCreated(a.id, manageToken).catch((err) => logger.error({ err }, "booking email failed"));
+  return a;
 }

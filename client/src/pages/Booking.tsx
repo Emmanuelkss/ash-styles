@@ -123,7 +123,7 @@ export default function Booking() {
 
   const book = useMutation({
     mutationFn: () =>
-      api.post<{ reference: string; status: string; manageToken: string }>("/booking/bookings", {
+      api.post<{ reference: string; status: string; manageToken: string; checkoutUrl?: string; checkoutError?: boolean }>("/booking/bookings", {
         serviceId: serviceId!,
         optionIds,
         startAt: startAt!,
@@ -134,6 +134,12 @@ export default function Booking() {
         customer: { fullName: form.fullName, email: form.email, phone: form.phone, locale: lang, marketingOptIn: form.marketingOptIn },
       }),
     onSuccess: (res) => {
+      if (res.checkoutUrl) {
+        toast.message(t("booking.redirecting"));
+        window.location.assign(res.checkoutUrl);
+        return;
+      }
+      if (res.checkoutError) toast.warning(t("booking.checkoutFallback"));
       navigate(`/booking/confirmed/${res.reference}?token=${encodeURIComponent(res.manageToken)}`, { replace: true });
     },
     onError: (err) => {
@@ -162,6 +168,7 @@ export default function Booking() {
 
   const maxStep: Step = !service ? 1 : !startAt ? 3 : 4;
   const quote = quoteQ.data;
+  const onlinePay = !!settings?.payments.onlineEnabled;
   const requiredMissing = service?.optionGroups.some((g) => g.required && g.options.length && !(selected[g.id]?.length));
 
   if (isLoading) return <PageLoader />;
@@ -446,7 +453,9 @@ export default function Booking() {
                   </span>
                   <h2 className="text-2xl">{t("booking.paymentTitle")}</h2>
                 </div>
-                <p className="rounded-2xl bg-sand/70 p-4 text-sm leading-relaxed text-ink/80">{t("booking.paymentSoon")}</p>
+                <p className="rounded-2xl bg-sand/70 p-4 text-sm leading-relaxed text-ink/80">
+                  {!onlinePay ? t("booking.paymentSoon") : quote?.payInFull ? t("booking.payInFullOnline") : t("booking.paymentOnline")}
+                </p>
                 <div className="mt-5 rounded-2xl border border-line p-4">
                   <PolicyList compact />
                 </div>
@@ -469,7 +478,11 @@ export default function Booking() {
                   <ArrowLeft className="size-4" /> {t("common.back")}
                 </Button>
                 <Button type="submit" variant="pink" size="lg" loading={book.isPending}>
-                  {book.isPending ? t("booking.booking") : t("booking.confirmBooking")}
+                  {book.isPending
+                    ? t("booking.booking")
+                    : onlinePay && quote && quote.dueNowCents > 0
+                      ? t("booking.payAndBook", { amount: money(quote.dueNowCents, lang) })
+                      : t("booking.confirmBooking")}
                 </Button>
               </div>
             </form>

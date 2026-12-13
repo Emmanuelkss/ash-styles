@@ -7,6 +7,7 @@ import { Badge, Button, Field, Input, PageLoader, Select, Tabs, Textarea, Toggle
 import { api } from "../../lib/api";
 import { dollars, onAdminError, toCents } from "../../lib/admin";
 import { dateShort, time } from "../../lib/format";
+import { useSettings } from "../../lib/hooks";
 
 type S = Record<string, unknown> & {
   lateFeeTiers: { minutes: number; feeCents: number }[];
@@ -202,10 +203,12 @@ export default function Settings() {
                 </Field>
                 <div className="sm:col-span-3">
                   <Toggle label="Dépôt remboursable" description="Désactivé = les dépôts ne sont jamais remboursés (votre politique actuelle)" checked={bool("depositRefundable")} onChange={(v) => set("depositRefundable", v)} />
-                  <Toggle label="Permettre de payer le montant complet en ligne" description="S'appliquera quand le paiement Stripe sera activé" checked={bool("allowPayInFull")} onChange={(v) => set("allowPayInFull", v)} />
+                  <Toggle label="Permettre de payer le montant complet en ligne" description="La cliente peut payer tout le rendez-vous à la réservation au lieu du dépôt" checked={bool("allowPayInFull")} onChange={(v) => set("allowPayInFull", v)} />
+                  <Toggle label="Permettre de payer le solde en ligne" description="Bouton « Payer le solde » dans le lien de gestion du rendez-vous" checked={bool("allowOnlineBalance")} onChange={(v) => set("allowOnlineBalance", v)} />
                 </div>
               </div>
             </Section>
+            <StripeStatus />
             <Section title="Annulation et retards">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Délai d'annulation (heures)">
@@ -312,5 +315,31 @@ export default function Settings() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Read-only: Stripe is configured with keys in server/.env, never from the browser. */
+function StripeStatus() {
+  const { data } = useSettings();
+  const on = !!data?.payments.onlineEnabled;
+  const webhook = `${window.location.origin}/api/stripe/webhook`;
+  return (
+    <Section title="Paiement en ligne (Stripe)">
+      <div className="space-y-3 text-sm">
+        <p className="flex items-center gap-2">
+          État : {on ? <Badge tone="success">Activé</Badge> : <Badge tone="warning">Non configuré</Badge>}
+        </p>
+        {on ? (
+          <p className="text-ink/80">Les clientes paient le dépôt par carte à la réservation. Les paiements, reçus et remboursements se synchronisent automatiquement avec Stripe.</p>
+        ) : (
+          <p className="text-ink/80">
+            Ajoutez <code className="rounded bg-sand px-1.5 py-0.5">STRIPE_SECRET_KEY</code> et <code className="rounded bg-sand px-1.5 py-0.5">STRIPE_WEBHOOK_SECRET</code> dans <code className="rounded bg-sand px-1.5 py-0.5">server/.env</code>, puis redémarrez le serveur. En attendant, les réservations restent en attente du dépôt (Interac ou en personne).
+          </p>
+        )}
+        <p className="text-ink/80">
+          Adresse du webhook à créer dans Stripe : <code className="rounded bg-sand px-1.5 py-0.5 break-all">{webhook}</code>
+        </p>
+      </div>
+    </Section>
   );
 }

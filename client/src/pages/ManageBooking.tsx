@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CalendarClock, MessageSquareHeart, XCircle } from "lucide-react";
+import { AlertTriangle, CalendarClock, CheckCircle2, MessageSquareHeart, XCircle } from "lucide-react";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { AppointmentSummary, PaymentsList, PriceBreakdown } from "../components/AppointmentDetails";
+import { PayOnline } from "../components/booking/PayOnline";
 import { SlotPicker } from "../components/booking/SlotPicker";
 import { Button, ButtonLink, ConfirmDialog, EmptyState, Field, Input, Modal, PageLoader, Stars, Textarea } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -16,6 +17,7 @@ export default function ManageBooking() {
   const { reference } = useParams();
   const [params] = useSearchParams();
   const token = params.get("token");
+  const payment = params.get("payment");
   const { t } = useI18n();
   usePageTitle(t("manage.title"));
   const qc = useQueryClient();
@@ -25,6 +27,8 @@ export default function ManageBooking() {
     queryKey: key,
     queryFn: () => api.get<Appointment>(`/booking/bookings/${reference}${token ? `?token=${encodeURIComponent(token)}` : ""}`),
     retry: false,
+    // Back from Stripe: refresh until the webhook has recorded the payment.
+    refetchInterval: (q) => (payment === "success" && q.state.dataUpdateCount < 12 ? 2500 : false),
   });
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -77,6 +81,24 @@ export default function ManageBooking() {
       <div className="container-page grid max-w-5xl gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <h1 className="text-4xl">{t("manage.title")}</h1>
+          {payment === "cancelled" && a.status === "PENDING_PAYMENT" && (
+            <p className="flex gap-2 rounded-2xl bg-warning/10 p-4 text-sm text-warning">
+              <AlertTriangle className="size-5 shrink-0" /> {t("manage.paymentCancelled")}
+            </p>
+          )}
+          {payment === "success" && (
+            <p className="flex gap-2 rounded-2xl bg-success/10 p-4 text-sm text-success">
+              <CheckCircle2 className="size-5 shrink-0" /> {t("manage.paymentSuccess")}
+            </p>
+          )}
+          {a.status === "EXPIRED" && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sand/70 p-4 text-sm">
+              <p>{t("manage.expired")}</p>
+              <ButtonLink to="/booking" size="sm">
+                {t("nav.book")}
+              </ButtonLink>
+            </div>
+          )}
           <div className="card p-6 sm:p-8">
             <AppointmentSummary a={a} />
             {active && (
@@ -109,6 +131,7 @@ export default function ManageBooking() {
           <div className="card p-6 sm:p-8">
             <h2 className="mb-4 text-2xl">{t("manage.payments")}</h2>
             <PaymentsList a={a} token={token} />
+            <PayOnline a={a} token={token} className="mt-6 border-t border-line pt-6" />
           </div>
         </div>
         <aside className="space-y-6 lg:pt-14">

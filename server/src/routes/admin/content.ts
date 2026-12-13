@@ -5,6 +5,7 @@ import { badRequest } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { body, query } from "../../middleware/validate.js";
 import { recordManualRefund } from "../../services/booking.js";
+import { refundStripePayment } from "../../services/stripe.js";
 import { deleteImage, saveImage } from "../../services/storage.js";
 import { TIME_RE } from "../../lib/time.js";
 
@@ -145,7 +146,11 @@ contentRouter.get("/payments", async (req, res) => {
 
 contentRouter.post("/payments/:id/refund", async (req, res) => {
   const data = body(req, z.object({ amountCents: z.number().int().positive(), reason: text(300).optional() }));
-  res.status(201).json(await recordManualRefund(String(req.params.id), data.amountCents, data.reason));
+  const p = await prisma.payment.findUnique({ where: { id: String(req.params.id) }, select: { provider: true } });
+  if (!p) throw badRequest("NOT_FOUND", "Payment not found");
+  // Card payments are refunded through Stripe; in-person ones are recorded as returned by hand.
+  const refund = p.provider === "STRIPE" ? await refundStripePayment(String(req.params.id), data.amountCents, data.reason) : await recordManualRefund(String(req.params.id), data.amountCents, data.reason);
+  res.status(201).json(refund);
 });
 
 // ---------- Promotions ----------

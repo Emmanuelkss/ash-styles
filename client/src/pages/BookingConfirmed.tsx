@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Copy, Landmark, Store } from "lucide-react";
+import { CheckCircle2, Clock, Copy, Landmark, Loader2, Store } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { PayOnline } from "../components/booking/PayOnline";
 import { AppointmentSummary, PriceBreakdown } from "../components/AppointmentDetails";
 import { ButtonLink, EmptyState, PageLoader, StarIcon } from "../components/ui";
 import { useI18n } from "../i18n";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { money } from "../lib/format";
+import { money, time } from "../lib/format";
 import { usePageTitle, useSettings } from "../lib/hooks";
 import type { Appointment } from "../lib/types";
 
@@ -15,6 +16,7 @@ export default function BookingConfirmed() {
   const { reference } = useParams();
   const [params] = useSearchParams();
   const token = params.get("token");
+  const paid = params.get("payment") === "success";
   const { t, lang } = useI18n();
   const { me } = useAuth();
   const { data: s } = useSettings();
@@ -22,6 +24,8 @@ export default function BookingConfirmed() {
   const { data: a, isLoading } = useQuery({
     queryKey: ["booking", reference, token],
     queryFn: () => api.get<Appointment>(`/booking/bookings/${reference}${token ? `?token=${encodeURIComponent(token)}` : ""}`),
+    // After Stripe redirects back, the webhook may land a few seconds later: poll until it does.
+    refetchInterval: (q) => (q.state.data?.status === "PENDING_PAYMENT" && paid && q.state.dataUpdateCount < 40 ? 2500 : false),
   });
   if (isLoading) return <PageLoader />;
   if (!a)
@@ -32,18 +36,31 @@ export default function BookingConfirmed() {
     );
   const manageLink = `/booking/manage/${a.reference}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
   const requested = a.status === "REQUESTED";
+  const pending = a.status === "PENDING_PAYMENT";
+  const processing = pending && paid;
+  const expired = a.status === "EXPIRED";
 
   return (
     <div className="bg-cream py-12 sm:py-16">
       <div className="container-page max-w-3xl">
         <div className="text-center">
           <div className="relative mx-auto flex size-20 animate-scale-in items-center justify-center rounded-full bg-ink text-pink shadow-glow">
-            <CheckCircle2 className="size-10" />
-            <StarIcon className="absolute -top-2 -right-2 size-7 text-pink" />
+            {processing ? <Loader2 className="size-10 animate-spin" /> : pending || expired ? <Clock className="size-10" /> : <CheckCircle2 className="size-10" />}
+            {!pending && !expired && <StarIcon className="absolute -top-2 -right-2 size-7 text-pink" />}
           </div>
-          <h1 className="mt-6 animate-fade-up text-5xl">{requested ? t("confirm.requestedTitle") : t("confirm.title")}</h1>
+          <h1 className="mt-6 animate-fade-up text-5xl">
+            {processing ? t("confirm.processing") : pending ? t("confirm.pendingTitle") : expired ? t("confirm.expiredTitle") : requested ? t("confirm.requestedTitle") : t("confirm.title")}
+          </h1>
           <p className="mx-auto mt-4 max-w-xl animate-fade-up text-mauve">
-            {requested ? t("confirm.requestedText", { deposit: money(a.depositCents, lang) }) : t("confirm.confirmedText")}
+            {processing
+              ? t("confirm.processingText")
+              : pending
+                ? t("confirm.pendingText", { time: a.holdExpiresAt ? time(a.holdExpiresAt, lang) : "" })
+                : expired
+                  ? t("manage.expired")
+                  : requested
+                    ? t("confirm.requestedText", { deposit: money(a.depositCents, lang) })
+                    : t("confirm.confirmedText")}
           </p>
           <div className="mt-6 inline-flex animate-fade-up items-center gap-3 rounded-full bg-white px-5 py-3 ring-1 ring-line">
             <span className="text-sm text-mauve">{t("confirm.reference")}</span>
@@ -57,6 +74,8 @@ export default function BookingConfirmed() {
             </button>
           </div>
         </div>
+
+        {pending && !processing && <PayOnline a={a} token={token} className="mt-8 flex flex-col items-center" />}
 
         <div className="card mt-10 animate-fade-up p-6 sm:p-8">
           <AppointmentSummary a={a} />

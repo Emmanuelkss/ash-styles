@@ -1,6 +1,7 @@
 import { logger } from "../lib/logger.js";
 import { prisma } from "../lib/prisma.js";
 import { restoreReward } from "../services/loyalty.js";
+import { stripe } from "../services/stripe.js";
 import { notifyReminder } from "../services/notifications.js";
 import { getSettings } from "../services/settings.js";
 
@@ -8,6 +9,9 @@ import { getSettings } from "../services/settings.js";
 export async function expireHolds() {
   const stale = await prisma.appointment.findMany({ where: { status: "PENDING_PAYMENT", holdExpiresAt: { lt: new Date() } }, select: { id: true } });
   for (const { id } of stale) {
+    // Close the unfinished Stripe checkout so it can no longer be paid.
+    const open = await prisma.payment.findMany({ where: { appointmentId: id, status: "PENDING", stripeCheckoutSessionId: { not: null } }, select: { stripeCheckoutSessionId: true } });
+    for (const p of open) await stripe()?.checkout.sessions.expire(p.stripeCheckoutSessionId!).catch(() => undefined);
     await prisma.$transaction(async (tx) => {
       const paid = await tx.payment.count({ where: { appointmentId: id, status: "SUCCEEDED" } });
       if (paid) return;
