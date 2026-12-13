@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useI18n } from "../../i18n";
 import { money } from "../../lib/format";
-import { usePromotions } from "../../lib/hooks";
+import { useGlobalReveal, usePromotions } from "../../lib/hooks";
+import { CurveIntoFooter, PageTransition, Preloader, useSmoothScroll } from "../motion";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 
@@ -52,6 +53,8 @@ export function ScrollToTop() {
 }
 
 export function PublicLayout() {
+  useSmoothScroll();
+  useGlobalReveal();
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
@@ -60,9 +63,13 @@ export function PublicLayout() {
       <DemoRibbon />
       <PromoBar />
       <Header />
+      <Preloader />
       <main id="main" className="flex-1">
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
+      <CurveIntoFooter />
       <Footer />
     </div>
   );

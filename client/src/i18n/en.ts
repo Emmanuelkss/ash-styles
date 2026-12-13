@@ -70,6 +70,7 @@ export const en: Dict = {
   "home.heroCta2": "Explore our styles",
   "home.heroBadge": "Online booking 24/7",
   "home.featuredEyebrow": "Most requested",
+  "home.view": "View",
   "home.featuredTitle": "Our signature styles",
   "home.featuredText": "Every style is made to measure. Pick your size, book your moment.",
   "home.whyEyebrow": "Why Ash Styles",

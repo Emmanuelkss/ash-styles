@@ -72,6 +72,7 @@ export const fr = {
   "home.heroCta2": "Découvrir nos styles",
   "home.heroBadge": "Réservation en ligne 24/7",
   "home.featuredEyebrow": "Les plus demandés",
+  "home.view": "Voir",
   "home.featuredTitle": "Nos styles signature",
   "home.featuredText": "Chaque style est réalisé sur mesure. Choisissez votre taille, réservez votre moment.",
   "home.whyEyebrow": "Pourquoi Ash Styles",

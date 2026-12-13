@@ -1,3 +1,4 @@
+import { RevealWords } from "../motion";
 import clsx from "clsx";
 import { Loader2, Star, X } from "lucide-react";
 import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
@@ -8,12 +9,12 @@ import type { AppointmentStatus, PaymentStatus } from "../../lib/types";
 type Variant = "primary" | "pink" | "outline" | "ghost" | "danger" | "light";
 type Size = "sm" | "md" | "lg";
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-plum shadow-soft",
-  pink: "bg-pink text-ink hover:bg-pink-deep hover:text-white shadow-glow",
-  outline: "border border-ink/15 bg-white/60 text-ink hover:border-ink/40 hover:bg-white",
+  primary: "btn-fill [--fill:var(--color-pink)] bg-ink text-white hover:text-ink shadow-soft",
+  pink: "btn-fill [--fill:var(--color-ink)] bg-pink text-ink hover:text-white shadow-glow",
+  outline: "btn-fill [--fill:var(--color-ink)] border border-ink/15 bg-white/60 text-ink hover:border-ink hover:text-white",
   ghost: "text-ink hover:bg-ink/5",
   danger: "bg-danger text-white hover:bg-danger/90",
-  light: "bg-white text-ink hover:bg-blush-soft shadow-soft",
+  light: "btn-fill [--fill:var(--color-pink)] bg-white text-ink shadow-soft",
 };
 const sizes: Record<Size, string> = {
   sm: "h-9 px-4 text-sm gap-1.5",
@@ -22,7 +23,7 @@ const sizes: Record<Size, string> = {
 };
 export const buttonClass = (variant: Variant = "primary", size: Size = "md", extra?: string) =>
   clsx(
-    "inline-flex items-center justify-center rounded-full font-semibold transition-all duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 select-none",
+    "inline-flex items-center justify-center rounded-full font-semibold transition-[color,border-color,box-shadow,transform] duration-300 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 select-none",
     variants[variant],
     sizes[size],
     extra,
@@ -218,10 +219,12 @@ export function Modal({ open, onClose, title, children, size = "md", footer }: {
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.__lenis?.stop();
     ref.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      window.__lenis?.start();
     };
   }, [open, onClose]);
   if (!open) return null;
@@ -296,7 +299,7 @@ export function SectionHeading({ eyebrow, title, text, align = "center", light }
           {eyebrow}
         </p>
       )}
-      <h2 className={clsx("text-4xl leading-[1.05] sm:text-5xl", light ? "text-white" : "text-ink")}>{title}</h2>
+      <h2 className={clsx("text-4xl leading-[1.05] sm:text-5xl", light ? "text-white" : "text-ink")}>{typeof title === "string" ? <RevealWords text={title} /> : title}</h2>
       {text && <p className={clsx("mt-4 text-base leading-relaxed sm:text-lg", light ? "text-blush/80" : "text-mauve")}>{text}</p>}
     </div>
   );

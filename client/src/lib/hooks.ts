@@ -40,21 +40,34 @@ export function useDepositLabel() {
   return data.payments.depositType === "FIXED" ? money(data.payments.depositValue, lang, data.currency) : `${data.payments.depositValue} %`;
 }
 
-/** Adds the "is-visible" class when the element scrolls into view. */
+/** Kept for compatibility: revealing is handled globally by useGlobalReveal(). */
 export function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
+  return useRef<T>(null);
+}
+
+/** Adds "is-visible" to every .reveal element when it scrolls into view, including ones rendered later. */
+export function useGlobalReveal() {
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add("is-visible"), io.unobserve(e.target))),
       { threshold: 0.12 },
     );
-    el.querySelectorAll(".reveal").forEach((n) => io.observe(n));
-    if (el.classList.contains("reveal")) io.observe(el);
-    return () => io.disconnect();
-  });
-  return ref;
+    const scan = (root: ParentNode) => root.querySelectorAll(".reveal:not(.is-visible)").forEach((n) => io.observe(n));
+    scan(document);
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts)
+        m.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return;
+          if (n.classList.contains("reveal")) io.observe(n);
+          scan(n);
+        });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, []);
 }
 
 export function useDebounced<T>(value: T, ms = 300) {

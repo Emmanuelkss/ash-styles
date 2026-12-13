@@ -1,3 +1,4 @@
+import { RevealWords } from "./motion";
 import type { ReactNode } from "react";
 
 export function PageHeader({ eyebrow, title, text, children }: { eyebrow?: string; title: ReactNode; text?: ReactNode; children?: ReactNode }) {
@@ -11,7 +12,7 @@ export function PageHeader({ eyebrow, title, text, children }: { eyebrow?: strin
             <span className="text-pink">★</span> {eyebrow}
           </p>
         )}
-        <h1 className="mt-4 animate-fade-up text-5xl font-light [animation-delay:60ms] sm:text-6xl">{title}</h1>
+        <h1 className="mt-4 text-5xl font-light sm:text-6xl">{typeof title === "string" ? <RevealWords text={title} delay={0.1} /> : title}</h1>
         {text && <div className="mt-4 max-w-2xl animate-fade-up text-lg text-white/70 [animation-delay:120ms]">{text}</div>}
         {children}
       </div>

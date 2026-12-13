@@ -5,6 +5,8 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "../../i18n";
 import { useAuth } from "../../lib/auth";
 import { ButtonLink } from "../ui";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE, Magnetic } from "../motion";
 
 export function LangSwitch({ className, dark }: { className?: string; dark?: boolean }) {
   const { lang, setLang } = useI18n();
@@ -63,7 +65,7 @@ export function Header() {
               key={l.to}
               to={l.to}
               end={l.end}
-              className={({ isActive }) => clsx("relative rounded-full px-4 py-2 text-sm font-medium transition", isActive ? "text-pink" : "text-white/80 hover:text-white")}
+              className={({ isActive }) => clsx("nav-underline relative rounded-full px-4 py-2 text-sm font-medium transition", isActive ? "text-pink" : "text-white/80 hover:text-white")}
             >
               {l.label}
             </NavLink>
@@ -99,27 +101,41 @@ export function Header() {
               <User className="size-4" /> {t("nav.login")}
             </Link>
           )}
-          <ButtonLink to="/booking" variant="pink" size="sm" className="hidden sm:inline-flex">
-            <CalendarHeart className="size-4" /> {t("nav.book")}
-          </ButtonLink>
+          <Magnetic className="hidden sm:inline-flex">
+            <ButtonLink to="/booking" variant="pink" size="sm">
+              <CalendarHeart className="size-4" /> {t("nav.book")}
+            </ButtonLink>
+          </Magnetic>
           <button className="rounded-full p-2 text-white lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={open ? t("nav.close") : t("nav.menu")} aria-expanded={open}>
             {open ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
         </div>
       </div>
 
+      <AnimatePresence>
       {open && (
-        <div className="animate-fade-in border-t border-white/10 lg:hidden">
+        <motion.div
+          className="overflow-hidden border-t border-white/10 lg:hidden"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1, transition: { duration: 0.55, ease: EASE } }}
+          exit={{ height: 0, opacity: 0, transition: { duration: 0.4, ease: EASE } }}
+        >
           <nav className="container-page flex flex-col gap-1 py-4" aria-label="Mobile">
-            {links.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) => clsx("rounded-2xl px-4 py-3.5 text-lg font-medium", isActive ? "bg-white/10 text-pink" : "text-white/90")}
-              >
-                {l.label}
-              </NavLink>
+            {links.map((l, i) => (
+              <motion.div key={l.to} initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1, transition: { duration: 0.6, ease: EASE, delay: 0.08 + i * 0.05 } }}>
+                <NavLink
+                  to={l.to}
+                  end={l.end}
+                  className={({ isActive }) => clsx("flex items-center gap-3 rounded-2xl px-4 py-3.5 font-display text-3xl", isActive ? "text-pink" : "text-white/90")}
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className={clsx("size-2 rounded-full bg-pink transition", isActive ? "scale-100" : "scale-0")} />
+                      {l.label}
+                    </>
+                  )}
+                </NavLink>
+              </motion.div>
             ))}
             <div className="my-2 h-px bg-white/10" />
             {me?.role === "ADMIN" && (
@@ -148,8 +164,9 @@ export function Header() {
               </ButtonLink>
             </div>
           </nav>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </header>
   );
 }

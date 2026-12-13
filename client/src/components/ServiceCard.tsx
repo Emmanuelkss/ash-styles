@@ -10,9 +10,9 @@ export function ServiceCard({ service, compact }: { service: Service; compact?: 
   const { t, L, lang } = useI18n();
   const sizes = service.optionGroups.find((g) => g.kind === "VARIATION")?.options ?? [];
   return (
-    <article className="group reveal card flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift">
-      <Link to={`/services/${service.slug}`} className="relative block" aria-label={L(service.nameFr, service.nameEn)}>
-        <ServiceImage src={service.imageUrl} alt={L(service.nameFr, service.nameEn)} className={compact ? "aspect-[4/4]" : "aspect-[4/5]"} />
+    <article data-cursor className="group card flex h-full flex-col overflow-hidden transition duration-500 hover:-translate-y-1.5 hover:shadow-lift">
+      <Link to={`/services/${service.slug}`} className="relative block overflow-hidden" aria-label={L(service.nameFr, service.nameEn)}>
+        <ServiceImage src={service.imageUrl} alt={L(service.nameFr, service.nameEn)} className={`${compact ? "aspect-[4/4]" : "aspect-[4/5]"} transition duration-[1.2s] ease-out group-hover:scale-[1.06]`} />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/70 to-transparent" />
         <div className="absolute top-4 left-4 flex gap-2">{service.isNew && <Badge tone="pink">★ {t("common.new")}</Badge>}</div>
         <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between text-white">
@@ -20,7 +20,7 @@ export function ServiceCard({ service, compact }: { service: Service; compact?: 
             <p className="text-xs font-medium tracking-wider text-blush/90 uppercase">{hasRange(service) ? t("common.from") : t("common.price")}</p>
             <p className="font-display text-3xl">{money(startingPrice(service), lang)}</p>
           </div>
-          <span className="flex size-11 items-center justify-center rounded-full bg-white/15 backdrop-blur transition group-hover:bg-pink group-hover:text-ink">
+          <span className="flex size-11 items-center justify-center rounded-full bg-white/15 backdrop-blur transition duration-500 group-hover:rotate-45 group-hover:bg-pink group-hover:text-ink">
             <ArrowUpRight className="size-5" />
           </span>
         </div>
@@ -44,7 +44,7 @@ export function ServiceCard({ service, compact }: { service: Service; compact?: 
           ))}
         </div>
         <div className="mt-auto pt-5">
-          <Link to={`/booking?service=${service.slug}`} className={buttonClass("primary", "sm", "w-full")}>
+          <Link data-cta to={`/booking?service=${service.slug}`} className={buttonClass("primary", "sm", "w-full")}>
             {t("common.bookNow")}
           </Link>
         </div>
