@@ -1,0 +1,16 @@
+# Local PostgreSQL for development and the demo.
+# Start it with: docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ash
+      POSTGRES_PASSWORD: ash
+      POSTGRES_DB: ash_styles
+    ports:
+      - "5432:5432"
+    volumes:
+      - ash_styles_db:/var/lib/postgresql/data
+volumes:
+  ash_styles_db:
