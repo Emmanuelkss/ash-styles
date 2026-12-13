@@ -9,9 +9,11 @@ Your secret keys go **only in `server/.env`** (or in your host's environment var
 1. Create a free account at [dashboard.stripe.com](https://dashboard.stripe.com) and stay in **Test mode** (switch at the top right).
 2. Go to **Developers → API keys** and copy the **Secret key** (`sk_test_…`).
 3. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), then run `stripe login`.
-4. In a separate terminal, forward Stripe's events to your server:
+   - Windows: `winget install Stripe.StripeCli` (then open a new terminal). The PowerShell `install.ps1` script may fail.
+   - macOS: `brew install stripe/stripe-cli/stripe`
+4. In a separate terminal, forward Stripe's events to your server (recent CLI versions require the event list):
    ```bash
-   stripe listen --forward-to localhost:4000/api/stripe/webhook
+   stripe listen --forward-to localhost:4000/api/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,charge.refunded,charge.refund.updated,refund.updated,refund.failed
    ```
    It prints a **webhook signing secret** (`whsec_…`). Keep this terminal open.
 5. In `server/.env`:
@@ -36,6 +38,7 @@ Other test cards: `4000 0000 0000 9995` (declined), `4000 0025 0000 3155` (asks 
      - `checkout.session.async_payment_failed`
      - `checkout.session.expired`
      - `charge.refunded`
+     - `charge.refund.updated`
      - `refund.updated`
      - `refund.failed`
 4. Open the endpoint and reveal its **Signing secret** (`whsec_…`).
