@@ -21,9 +21,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await qc.invalidateQueries({ queryKey: ["me"] });
     },
     logout: async () => {
-      await api.post("/auth/logout");
-      qc.clear();
-      await qc.invalidateQueries({ queryKey: ["me"] });
+      await api.post("/auth/logout").catch(() => undefined);
+      // Set "me" to null so the header updates at once (clearing the cache alone left the old user on screen),
+      // then drop every other cached query that may hold the previous user's data.
+      await qc.cancelQueries();
+      qc.setQueryData(["me"], null);
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
     },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
