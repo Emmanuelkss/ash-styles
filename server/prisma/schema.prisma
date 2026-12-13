@@ -1,0 +1,484 @@
+// Ash Styles — database schema
+// Money is always stored in integer cents. Times are stored in UTC.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Locale {
+  fr
+  en
+}
+
+enum OptionGroupKind {
+  VARIATION // e.g. size small / medium / large (one choice)
+  LENGTH // hair length (one choice)
+  ADDON // extra services (multiple choices)
+}
+
+enum AppointmentStatus {
+  PENDING_PAYMENT // slot held while the customer pays
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  EXPIRED // payment never completed, slot released
+}
+
+enum PaymentKind {
+  DEPOSIT
+  FULL
+  BALANCE
+  LATE_FEE
+}
+
+enum PaymentProvider {
+  STRIPE
+  IN_PERSON // recorded by the owner (cash / e-transfer / terminal at the salon)
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  role            Role      @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastLoginAt     DateTime?
+
+  customer Customer?
+  tokens   AuthToken[]
+}
+
+enum AuthTokenKind {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  kind      AuthTokenKind
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+}
+
+/// A person who books. Guests get a Customer without a User; when they
+/// later create and verify an account with the same email, it is linked.
+model Customer {
+  id             String   @id @default(cuid())
+  userId         String?  @unique
+  email          String   @unique
+  fullName       String
+  phone          String
+  locale         Locale   @default(fr)
+  marketingOptIn Boolean  @default(false)
+  adminNotes     String?
+  loyaltyStamps  Int      @default(0) // stamps on the current card
+  loyaltyRewards Int      @default(0) // unused rewards earned
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  payments     Payment[]
+  reviews      Review[]
+
+  @@index([fullName])
+  @@index([createdAt])
+}
+
+model ServiceCategory {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  nameFr        String
+  nameEn        String
+  descriptionFr String?
+  descriptionEn String?
+  audience      String? // free label, e.g. "Filles" / "Garçons"
+  sortOrder     Int            @default(0)
+  active        Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  services      Service[]
+  gallery       GalleryImage[]
+
+  @@index([sortOrder])
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  categoryId      String
+  slug            String   @unique
+  nameFr          String
+  nameEn          String
+  descriptionFr   String   @default("")
+  descriptionEn   String   @default("")
+  whatToBringFr   String? // e.g. hair packs to bring
+  whatToBringEn   String?
+  basePriceCents  Int
+  durationMinutes Int
+  imageUrl        String?
+  featured        Boolean  @default(false)
+  isNew           Boolean  @default(false)
+  active          Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category     ServiceCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  optionGroups ServiceOptionGroup[]
+  appointments Appointment[]
+
+  @@index([categoryId, sortOrder])
+  @@index([active, featured])
+}
+
+model ServiceOptionGroup {
+  id        String          @id @default(cuid())
+  serviceId String
+  kind      OptionGroupKind
+  nameFr    String
+  nameEn    String
+  required  Boolean         @default(false)
+  sortOrder Int             @default(0)
+  service   Service         @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  options   ServiceOption[]
+
+  @@index([serviceId, sortOrder])
+}
+
+model ServiceOption {
+  id                   String             @id @default(cuid())
+  groupId              String
+  nameFr               String
+  nameEn               String
+  /// For VARIATION/LENGTH: absolute price if set, otherwise priceDelta applies.
+  priceCents           Int?
+  priceDeltaCents      Int                @default(0)
+  durationDeltaMinutes Int                @default(0)
+  active               Boolean            @default(true)
+  sortOrder            Int                @default(0)
+  group                ServiceOptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, sortOrder])
+}
+
+model Appointment {
+  id            String            @id @default(cuid())
+  reference     String            @unique // e.g. AS-7KQ2-M9XD
+  customerId    String
+  serviceId     String
+  status        AppointmentStatus @default(PENDING_PAYMENT)
+  startAt       DateTime
+  endAt         DateTime
+  holdExpiresAt DateTime?
+  notes         String?
+  locale        Locale            @default(fr)
+
+  // Price snapshot at booking time (services can change later)
+  serviceNameFr     String
+  serviceNameEn     String
+  subtotalCents     Int
+  discountCents     Int     @default(0)
+  discountLabel     String?
+  taxCents          Int     @default(0)
+  totalCents        Int
+  depositCents      Int
+  lateFeeCents      Int     @default(0)
+  payInFull         Boolean @default(false)
+  promotionId       String?
+  loyaltyRewardUsed Boolean @default(false)
+  loyaltyStampGiven Boolean @default(false)
+
+  manageTokenHash  String    @unique // guest access to the booking
+  cancelledAt      DateTime?
+  cancelReason     String?
+  cancelledBy      String? // "customer" | "admin" | "system"
+  completedAt      DateTime?
+  reminderSentAt   DateTime?
+  rescheduledCount Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  customer  Customer            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  service   Service             @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  promotion Promotion?          @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  options   AppointmentOption[]
+  payments  Payment[]
+  review    Review?
+
+  @@index([startAt])
+  @@index([status, startAt])
+  @@index([customerId, startAt])
+}
+
+model AppointmentOption {
+  id                   String      @id @default(cuid())
+  appointmentId        String
+  optionId             String?
+  groupNameFr          String
+  groupNameEn          String
+  nameFr               String
+  nameEn               String
+  priceCents           Int // effect on price (delta or absolute base replacement amount)
+  durationDeltaMinutes Int         @default(0)
+  appointment          Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+}
+
+/// Weekly opening hours. One row per weekday (0 = Sunday).
+model BusinessHours {
+  id        String  @id @default(cuid())
+  dayOfWeek Int     @unique
+  isOpen    Boolean @default(true)
+  openTime  String  @default("09:00") // HH:mm, business time zone
+  closeTime String  @default("18:00")
+}
+
+/// Dates or time ranges when bookings are not possible.
+model BlockedTime {
+  id        String   @id @default(cuid())
+  startAt   DateTime
+  endAt     DateTime
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([startAt, endAt])
+}
+
+model Payment {
+  id                      String          @id @default(cuid())
+  appointmentId           String
+  customerId              String
+  kind                    PaymentKind
+  provider                PaymentProvider @default(STRIPE)
+  status                  PaymentStatus   @default(PENDING)
+  amountCents             Int
+  refundedCents           Int             @default(0)
+  currency                String          @default("cad")
+  stripeCheckoutSessionId String?         @unique
+  stripePaymentIntentId   String?         @unique
+  stripeChargeId          String?
+  methodDescription       String? // e.g. "Visa •••• 4242" (never full card data)
+  failureMessage          String?
+  paidAt                  DateTime?
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  refunds     Refund[]
+  receipt     Receipt?
+
+  @@index([status, createdAt])
+  @@index([appointmentId])
+  @@index([customerId])
+}
+
+model Refund {
+  id             String       @id @default(cuid())
+  paymentId      String
+  amountCents    Int
+  status         RefundStatus @default(PENDING)
+  stripeRefundId String?      @unique
+  reason         String?
+  initiatedBy    String? // "admin" | "customer-cancellation"
+  notifiedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  payment        Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+}
+
+/// Immutable receipt for a successful payment. `data` holds the snapshot
+/// printed on the PDF so it never changes if prices or names change later.
+model Receipt {
+  id        String    @id @default(cuid())
+  number    String    @unique // ASR-2026-000001
+  paymentId String    @unique
+  issuedAt  DateTime  @default(now())
+  data      Json
+  emailedAt DateTime?
+  payment   Payment   @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+}
+
+model Promotion {
+  id               String        @id @default(cuid())
+  code             String?       @unique // null = banner only, no code
+  titleFr          String
+  titleEn          String
+  descriptionFr    String?
+  descriptionEn    String?
+  discountType     DiscountType  @default(PERCENT)
+  discountValue    Int // percent (0-100) or cents
+  minSubtotalCents Int           @default(0)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  maxRedemptions   Int?
+  redemptions      Int           @default(0)
+  showBanner       Boolean       @default(false)
+  active           Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  appointments     Appointment[]
+}
+
+model Review {
+  id            String       @id @default(cuid())
+  customerId    String?
+  appointmentId String?      @unique
+  authorName    String
+  rating        Int // 1-5
+  comment       String
+  approved      Boolean      @default(false)
+  featured      Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  customer      Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@index([approved, createdAt])
+}
+
+model GalleryImage {
+  id         String           @id @default(cuid())
+  url        String
+  altFr      String           @default("")
+  altEn      String           @default("")
+  captionFr  String?
+  captionEn  String?
+  categoryId String?
+  featured   Boolean          @default(false)
+  sortOrder  Int              @default(0)
+  createdAt  DateTime         @default(now())
+  category   ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([sortOrder])
+}
+
+model NewsletterSubscriber {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  locale           Locale   @default(fr)
+  unsubscribeToken String   @unique
+  createdAt        DateTime @default(now())
+}
+
+model StripeEvent {
+  id          String   @id // Stripe event id, for idempotent webhook processing
+  type        String
+  processedAt DateTime @default(now())
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  to        String
+  template  String
+  subject   String
+  status    String // "sent" | "failed" | "skipped"
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Singleton row (id = 1) holding everything the owner can configure.
+model BusinessSettings {
+  id           Int     @id @default(1)
+  businessName String  @default("Ash Styles")
+  tagline      String  @default("Hair by Ash")
+  logoUrl      String?
+  email        String?
+  phone        String?
+  addressLine  String?
+  city         String?
+  province     String?
+  postalCode   String?
+  country      String  @default("CA")
+  instagramUrl String?
+  tiktokUrl    String?
+  facebookUrl  String?
+  aboutFr      String?
+  aboutEn      String?
+  timezone     String  @default("America/Toronto")
+  currency     String  @default("cad")
+
+  // Booking
+  slotIntervalMinutes Int     @default(30)
+  minNoticeHours      Int     @default(12)
+  maxAdvanceDays      Int     @default(60)
+  bufferMinutes       Int     @default(0) // cleanup time after each appointment
+  holdMinutes         Int     @default(30) // slot hold while paying (Stripe minimum is 30)
+  allowSelfReschedule Boolean @default(true)
+
+  // Payments
+  depositType          DiscountType @default(FIXED)
+  depositValue         Int          @default(1000) // cents if FIXED, percent if PERCENT
+  allowPayInFull       Boolean      @default(true)
+  allowOnlineBalance   Boolean      @default(true)
+  cancellationHours    Int          @default(24)
+  depositRefundable    Boolean      @default(false) // deposits are non-refundable
+  refundOnTimelyCancel Boolean      @default(true) // refund amounts paid beyond the deposit
+  lateFeeTiers         Json         @default("[]") // [{ "minutes": 10, "feeCents": 500 }]
+  policyFr             String?
+  policyEn             String?
+
+  // Taxes (Québec: GST 5% + QST 9.975%). Off until the business is registered.
+  taxesEnabled Boolean @default(false)
+  gstRateBps   Int     @default(500) // basis points: 500 = 5.00%
+  qstRateBps   Int     @default(998) // 9.975% rounds to 998 bps; exact handled in code
+  gstNumber    String?
+  qstNumber    String?
+
+  // Loyalty card
+  loyaltyEnabled        Boolean @default(true)
+  loyaltyStampsRequired Int     @default(5)
+  loyaltyRewardPercent  Int     @default(50)
+
+  // Notifications
+  emailBookingConfirmation Boolean @default(true)
+  emailReminders           Boolean @default(true)
+  reminderHoursBefore      Int     @default(24)
+  adminNotifyEmail         String?
+
+  updatedAt DateTime @updatedAt
+}
