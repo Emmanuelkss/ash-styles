@@ -122,7 +122,7 @@ export function PriceHero({ deposit }: { deposit?: string }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <section className="relative overflow-hidden bg-ink text-white">
-      <img src="/placeholders/hero.svg" alt="" className="absolute inset-0 size-full object-cover opacity-15" />
+      <img src="/photos/hero.jpg" alt="" className="absolute inset-0 size-full object-cover opacity-15" />
       <div className="absolute -top-32 right-[8%] size-[28rem] rounded-full bg-pink/25 blur-3xl" />
       <div className="absolute -bottom-40 left-[-5%] size-96 rounded-full bg-mauve/30 blur-3xl" />
       <div className="container-page relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_1.05fr]">

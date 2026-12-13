@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function PageHeader({ eyebrow, title, text, children }: { eyebrow?: string; title: ReactNode; text?: ReactNode; children?: ReactNode }) {
   return (
     <section className="relative overflow-hidden bg-ink text-white">
-      <img src="/placeholders/hero.svg" alt="" className="absolute inset-0 size-full object-cover opacity-20" />
+      <img src="/photos/hero.jpg" alt="" className="absolute inset-0 size-full object-cover opacity-20" />
       <div className="absolute -top-24 right-0 size-80 rounded-full bg-pink/20 blur-3xl" />
       <div className="container-page relative py-16 sm:py-20">
         {eyebrow && (

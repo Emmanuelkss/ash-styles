@@ -19,7 +19,7 @@ export default function About() {
       <PageHeader eyebrow={t("about.eyebrow")} title={t("about.title")} />
       <section className="container-page grid gap-14 py-20 lg:grid-cols-2 lg:items-center">
         <div className="reveal overflow-hidden rounded-[2.5rem] shadow-lift">
-          <img src="/placeholders/soft-locs.svg" alt="" className="aspect-[4/5] w-full object-cover" />
+          <img src="/photos/about.jpg" alt="" className="aspect-[4/5] w-full object-cover" />
         </div>
         <div>
           <img src="/brand/logo.png" alt="Ash Styles" className="reveal h-20 w-auto rounded-2xl bg-ink p-3" />

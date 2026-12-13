@@ -25,7 +25,8 @@ function Lightbox({ images, index, onClose, onMove }: { images: GalleryImage[]; 
       document.body.style.overflow = "";
     };
   }, [onClose, prev, next]);
-  const slug = img.url.match(/placeholders\/([\w-]+)\.svg/)?.[1];
+  // Sample photos are named after their style (e.g. /photos/knotless-braids.jpg): link straight to booking it.
+  const slug = img.url.match(/\/photos\/((?!gallery-)[\w-]+)\.jpg$/)?.[1];
   return (
     <div className="fixed inset-0 z-[70] flex animate-fade-in flex-col bg-ink/95 backdrop-blur" role="dialog" aria-modal="true">
       <div className="flex items-center justify-between p-4 text-white">

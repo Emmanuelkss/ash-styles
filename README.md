@@ -39,7 +39,7 @@ The login page also shows these accounts while demo mode is on. The admin dashbo
 
 ## What is placeholder for now
 
-- **Photos**: styled pink patterns stand in for real photos. Replace them in *Admin → Galerie* and *Admin → Services & prix*.
+- **Photos**: free Unsplash photos stand in for Ash's own work ([credits](docs/PHOTO-CREDITS.md)). Replace them in *Admin → Galerie* and *Admin → Services & prix*.
 - **Opening hours**: Tuesday to Friday 9 h–19 h, Saturday 8 h–18 h. Change them in *Admin → Disponibilités*.
 - **Durations** of each style are estimates. Edit them per service.
 - **Taxes** (GST / QST) are off. Turn them on in *Admin → Paramètres → Paiements & politiques* if needed.

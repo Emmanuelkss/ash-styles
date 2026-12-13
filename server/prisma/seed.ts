@@ -234,7 +234,7 @@ async function upsertService(categoryId: string, s: SeedService, sortOrder: numb
     featured: Boolean(s.featured),
     isNew: Boolean(s.isNew),
     sortOrder,
-    imageUrl: `/placeholders/${s.slug}.svg`,
+    imageUrl: `/photos/${s.slug}.jpg`,
   };
   const existing = await prisma.service.findUnique({ where: { slug: s.slug } });
   if (existing) return existing; // never overwrite the owner's edits on re-seed
@@ -325,6 +325,11 @@ async function seedCore() {
     });
     for (const [si, s] of c.services.entries()) await upsertService(cat.id, s, si);
   }
+
+  // Older installs used drawn placeholders: swap them for the sample photos. Photos uploaded in the admin are never touched.
+  const swapped = await prisma.$executeRaw`UPDATE "Service" SET "imageUrl" = '/photos/' || slug || '.jpg' WHERE "imageUrl" LIKE '/placeholders/%'`;
+  const swappedGallery = await prisma.$executeRawUnsafe(String.raw`UPDATE "GalleryImage" SET url = regexp_replace(url, '^/placeholders/(.*)\.svg$', '/photos/\1.jpg') WHERE url LIKE '/placeholders/%'`);
+  if (swapped + swappedGallery > 0) console.log(`Placeholder images replaced by photos: ${swapped} services, ${swappedGallery} gallery images.`);
 
   const adminEmail = (process.env.ADMIN_EMAIL || (DEMO ? "admin@ashstyles.demo" : "")).toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || (DEMO ? "AshStyles2026!" : "");
@@ -481,6 +486,13 @@ async function seedDemo() {
   const catId = (slug: string) => cats.find((c) => c.slug === slug)?.id;
   const gallery = [
     ["knotless-braids", "tresses", "Knotless moyennes", "Medium knotless", true],
+    ["gallery-01", "tresses", "Tresses à motifs", "Patterned braids", true],
+    ["gallery-02", "tresses", "Box braids bohèmes", "Boho box braids", true],
+    ["gallery-03", "tresses", "Tresses avec perles", "Braids with beads", false],
+    ["gallery-04", "tresses", "Box braids cuivrées", "Copper box braids", false],
+    ["gallery-05", "locs-twists", "Twists blondes en chignon", "Blonde twist updo", true],
+    ["gallery-08", "tresses", "Box braids longues", "Long box braids", false],
+    ["gallery-10", "tresses", "Box braids chocolat", "Chocolate box braids", false],
     ["goddess-braids", "tresses", "Goddess braids bohèmes", "Boho goddess braids", true],
     ["fulani-braids", "tresses", "Fulani braids", "Fulani braids", true],
     ["soft-locs", "locs-twists", "Soft locs longues", "Long soft locs", true],
@@ -495,7 +507,7 @@ async function seedDemo() {
   ] as const;
   await prisma.galleryImage.createMany({
     data: gallery.map(([img, cat, fr, en, featured], i) => ({
-      url: `/placeholders/${img}.svg`,
+      url: `/photos/${img}.jpg`,
       altFr: fr,
       altEn: en,
       captionFr: fr,

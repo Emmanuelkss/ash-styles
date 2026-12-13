@@ -14,7 +14,7 @@ function Hero() {
   const { t } = useI18n();
   return (
     <section className="relative isolate overflow-hidden bg-ink text-white">
-      <img src="/placeholders/hero.svg" alt="" className="absolute inset-0 -z-20 size-full object-cover opacity-40" />
+      <img src="/photos/hero.jpg" alt="" className="absolute inset-0 -z-20 size-full object-cover opacity-40" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/30" />
       <div className="absolute top-1/4 -right-20 -z-10 size-[460px] rounded-full bg-pink/25 blur-[120px]" />
       <div className="container-page grid min-h-[calc(100svh-72px)] items-center gap-10 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
@@ -55,7 +55,7 @@ function Hero() {
             className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2.5rem] shadow-lift ring-1 ring-white/10"
           >
             <Parallax offset={50} className="absolute -inset-y-16 inset-x-0">
-              <img src="/placeholders/knotless-braids.svg" alt="" className="size-full scale-110 object-cover" />
+              <img src="/photos/home-feature.jpg" alt="" className="size-full scale-110 object-cover" />
             </Parallax>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-7">
               <img src="/brand/logo.png" alt="" className="h-14 w-auto" />
@@ -182,7 +182,7 @@ function Why() {
         <div className="reveal relative">
           <div className="aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-lift">
             <Parallax offset={60} className="-my-16 h-[calc(100%+8rem)]">
-              <img src="/placeholders/goddess-braids.svg" alt="" className="size-full object-cover" loading="lazy" />
+              <img src="/photos/home-detail.jpg" alt="" className="size-full object-cover" loading="lazy" />
             </Parallax>
           </div>
           <div className="absolute -right-4 -bottom-6 rounded-3xl bg-ink p-6 text-white shadow-lift sm:-right-8">
@@ -340,7 +340,7 @@ function FinalCta() {
   return (
     <section className="container-page pb-24">
       <div className="reveal relative overflow-hidden rounded-[2.5rem] bg-ink px-8 py-16 text-center text-white sm:px-16">
-        <img src="/placeholders/about.svg" alt="" className="absolute inset-0 size-full object-cover opacity-25" />
+        <img src="/photos/salon-hands.jpg" alt="" className="absolute inset-0 size-full object-cover opacity-25" />
         <div className="relative">
           <StarIcon className="mx-auto size-10 text-pink" />
           <h2 className="mx-auto mt-5 max-w-2xl text-4xl sm:text-5xl">

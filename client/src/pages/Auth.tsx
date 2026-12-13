@@ -13,7 +13,7 @@ function AuthShell({ title, text, children }: { title: string; text?: string; ch
   return (
     <div className="grid min-h-[calc(100vh-72px)] lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
-        <img src="/placeholders/island-twists.svg" alt="" className="absolute inset-0 size-full object-cover opacity-60" />
+        <img src="/photos/auth.jpg" alt="" className="absolute inset-0 size-full object-cover opacity-60" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
         <img src="/brand/logo.png" alt="Ash Styles" className="absolute bottom-12 left-12 h-24 w-auto" />
       </div>
