@@ -7,7 +7,7 @@ Booking and business platform for **Ash Styles**, braiding and protective styles
 - **Customer accounts**: upcoming and past appointments, payments, receipts (PDF), loyalty card (5 visits = 50 % off), profile.
 - **Admin dashboard** (French): overview and revenue charts, appointments (list and calendar), clients with private notes, in-person / Interac payments with numbered receipts, services and prices, gallery, opening hours and blocked days, promotions, reviews, newsletter, settings and email log.
 
-> **Version 1 = demo.** Online card payment (Stripe) comes in phase 2. Until then, a booking holds the slot as *awaiting deposit*; you confirm it in the admin once the $10 deposit is received by Interac e-Transfer or in person.
+- **Online payments** (Stripe): the $10 deposit is paid by card at booking, the balance can be paid online, receipts and refunds sync automatically. Without Stripe keys, bookings wait for the deposit by Interac or in person. Setup: [docs/STRIPE.md](docs/STRIPE.md).
 
 ## Run the demo on your computer
 
@@ -55,4 +55,6 @@ server/   API, booking engine, emails, receipts (Express + Prisma)
 docs/     architecture notes and brand references
 ```
 
-Useful commands: `npm run typecheck`, `npm run build` then `npm start` (serves the built site from the API on port 4000).
+Useful commands: `npm run typecheck`, `npm test` (needs the database running: tests use a separate `ash_styles_test` database), `npm run build` then `npm start` (serves the built site from the API on port 4000).
+
+Putting the site online: [docs/DEPLOY.md](docs/DEPLOY.md). Card payments: [docs/STRIPE.md](docs/STRIPE.md).

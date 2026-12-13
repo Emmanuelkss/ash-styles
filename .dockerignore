@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!client/.env.development
+server/uploads
+server/tmp
+**/*.log
+**/*.tsbuildinfo
+.git
+docs/*.jpg

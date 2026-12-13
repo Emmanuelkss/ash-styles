@@ -120,7 +120,9 @@ export async function createBooking(input: CreateBookingInput, opts: { userId?: 
       if (quote.promotionId) await tx.promotion.update({ where: { id: quote.promotionId }, data: { redemptions: { increment: 1 } } });
       return { appointment, quote };
     },
-    { isolationLevel: "Serializable", timeout: 15_000 },
+    // The advisory lock already lets one booking through at a time; Read Committed means each
+    // query after the lock sees the bookings that committed while this one was waiting.
+    { isolationLevel: "ReadCommitted", maxWait: 10_000, timeout: 15_000 },
   );
 
   // Online bookings are announced once the payment succeeds (webhook).
@@ -200,7 +202,7 @@ export async function rescheduleAppointment(appointmentId: string, startAt: Date
         data: { startAt, endAt: new Date(startAt.getTime() + duration * 60_000), rescheduledCount: { increment: 1 }, reminderSentAt: null },
       });
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: "ReadCommitted", maxWait: 10_000 },
   );
   notifyRescheduled(a.id, a.startAt).catch((err) => logger.error({ err }, "reschedule email failed"));
 }
