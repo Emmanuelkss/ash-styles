@@ -81,11 +81,12 @@ contentRouter.get("/payments", async (req, res) => {
         }
       : {}),
   };
-  const [total, rows, sums] = await Promise.all([
+  const PAID = ["SUCCEEDED", "PARTIALLY_REFUNDED", "REFUNDED"] as const;
+  const [total, rows, sums, deposits, keptDeposits, open] = await Promise.all([
     prisma.payment.count({ where }),
     prisma.payment.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ paidAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }],
       skip: (q.page - 1) * q.pageSize,
       take: q.pageSize,
       include: {
@@ -95,13 +96,28 @@ contentRouter.get("/payments", async (req, res) => {
         refunds: true,
       },
     }),
-    prisma.payment.aggregate({ where: { status: { in: ["SUCCEEDED", "PARTIALLY_REFUNDED", "REFUNDED"] } }, _sum: { amountCents: true, refundedCents: true } }),
+    prisma.payment.aggregate({ where: { status: { in: [...PAID] } }, _sum: { amountCents: true, refundedCents: true } }),
+    prisma.payment.aggregate({ where: { kind: "DEPOSIT", status: { in: [...PAID] } }, _sum: { amountCents: true, refundedCents: true } }),
+    // Deposits kept on cancelled / no-show appointments (non-refundable policy)
+    prisma.payment.aggregate({ where: { kind: "DEPOSIT", status: { in: [...PAID] }, appointment: { status: { in: ["CANCELLED", "NO_SHOW"] } } }, _sum: { amountCents: true, refundedCents: true } }),
+    prisma.appointment.findMany({
+      where: { status: { in: ["REQUESTED", "CONFIRMED", "COMPLETED"] } },
+      select: { totalCents: true, lateFeeCents: true, payments: { where: { status: { in: [...PAID] } }, select: { amountCents: true, refundedCents: true } } },
+    }),
   ]);
+  const net = (a: { _sum: { amountCents: number | null; refundedCents: number | null } }) => (a._sum.amountCents ?? 0) - (a._sum.refundedCents ?? 0);
+  const outstandingCents = open.reduce((s, a) => s + Math.max(0, a.totalCents + a.lateFeeCents - a.payments.reduce((x, p) => x + p.amountCents - p.refundedCents, 0)), 0);
   res.json({
     total,
     page: q.page,
     pageSize: q.pageSize,
-    summary: { collectedCents: sums._sum.amountCents ?? 0, refundedCents: sums._sum.refundedCents ?? 0 },
+    summary: {
+      collectedCents: sums._sum.amountCents ?? 0,
+      refundedCents: sums._sum.refundedCents ?? 0,
+      depositsCents: net(deposits),
+      depositsKeptCents: net(keptDeposits),
+      outstandingCents,
+    },
     items: rows.map((p) => {
       const paid = p.appointment.payments.filter((x) => ["SUCCEEDED", "PARTIALLY_REFUNDED", "REFUNDED"].includes(x.status)).reduce((s, x) => s + x.amountCents - x.refundedCents, 0);
       return {

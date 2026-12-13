@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { AdminTitle, Pagination, StatCard } from "../../components/admin/AdminLayout";
 import { Badge, ConfirmDialog, EmptyState, Field, Input, PageLoader, PaymentBadge } from "../../components/ui";
-import { CircleDollarSign, Undo2 } from "lucide-react";
+import { CircleDollarSign, Hourglass, PiggyBank, Undo2 } from "lucide-react";
 import { api, qs } from "../../lib/api";
 import { dollars, onAdminError, toCents } from "../../lib/admin";
 import { dateShort, money } from "../../lib/format";
@@ -51,7 +51,7 @@ export default function Payments() {
   const [reason, setReason] = useState("");
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "payments", status, search, page],
-    queryFn: () => api.get<{ total: number; page: number; pageSize: number; items: Row[]; summary: { collectedCents: number; refundedCents: number } }>(`/admin/payments${qs({ status, search, page })}`),
+    queryFn: () => api.get<{ total: number; page: number; pageSize: number; items: Row[]; summary: { collectedCents: number; refundedCents: number; depositsCents: number; depositsKeptCents: number; outstandingCents: number } }>(`/admin/payments${qs({ status, search, page })}`),
     placeholderData: keepPreviousData,
   });
   const doRefund = useMutation({
@@ -67,9 +67,10 @@ export default function Payments() {
   return (
     <div>
       <AdminTitle title="Paiements" subtitle="Historique des transactions, soldes et remboursements." />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <StatCard tone="ink" icon={CircleDollarSign} label="Encaissé (net)" value={money((data?.summary.collectedCents ?? 0) - (data?.summary.refundedCents ?? 0), "fr")} />
-        <StatCard icon={CircleDollarSign} label="Encaissé (brut)" value={money(data?.summary.collectedCents ?? 0, "fr")} />
+      <div className="mb-6 grid gap-4 grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
+        <StatCard tone="ink" icon={CircleDollarSign} label="Encaissé (net)" value={money((data?.summary.collectedCents ?? 0) - (data?.summary.refundedCents ?? 0), "fr")} hint={`Brut : ${money(data?.summary.collectedCents ?? 0, "fr")}`} />
+        <StatCard icon={PiggyBank} label="Dépôts encaissés" value={money(data?.summary.depositsCents ?? 0, "fr")} hint={`Dont ${money(data?.summary.depositsKeptCents ?? 0, "fr")} conservés (annulations, absences)`} />
+        <StatCard tone="pink" icon={Hourglass} label="Soldes à percevoir" value={money(data?.summary.outstandingCents ?? 0, "fr")} hint="Rendez-vous en attente, confirmés et complétés" />
         <StatCard icon={Undo2} label="Remboursé" value={money(data?.summary.refundedCents ?? 0, "fr")} />
       </div>
       <div className="mb-4 rounded-2xl bg-blush-soft p-4 text-sm text-ink/80">
