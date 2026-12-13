@@ -1,3 +1,4 @@
+import { TipButton } from "../../components/ui/primitives";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Pencil, Star, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -108,18 +109,18 @@ export default function AdminGallery() {
               </div>
               <div className="flex items-center justify-between gap-1 p-2">
                 <p className="min-w-0 flex-1 truncate px-1 text-xs text-mauve">{img.captionFr || img.category?.nameFr || "—"}</p>
-                <button onClick={() => move(i, -1)} disabled={i === 0} className="rounded-full p-1.5 text-mauve hover:bg-sand disabled:opacity-30" title="Avant">
+                <TipButton onClick={() => move(i, -1)} disabled={i === 0} className="rounded-full p-1.5 text-mauve hover:bg-sand disabled:opacity-30" title="Avant">
                   <ArrowLeft className="size-4" />
-                </button>
-                <button onClick={() => move(i, 1)} disabled={i === data.length - 1} className="rounded-full p-1.5 text-mauve hover:bg-sand disabled:opacity-30" title="Après">
+                </TipButton>
+                <TipButton onClick={() => move(i, 1)} disabled={i === data.length - 1} className="rounded-full p-1.5 text-mauve hover:bg-sand disabled:opacity-30" title="Après">
                   <ArrowRight className="size-4" />
-                </button>
-                <button onClick={() => setEditing(img)} className="rounded-full p-1.5 hover:bg-sand" title="Modifier">
+                </TipButton>
+                <TipButton onClick={() => setEditing(img)} className="rounded-full p-1.5 hover:bg-sand" title="Modifier">
                   <Pencil className="size-4" />
-                </button>
-                <button onClick={() => setDeleting(img)} className="rounded-full p-1.5 text-mauve hover:bg-danger/10 hover:text-danger" title="Supprimer">
+                </TipButton>
+                <TipButton onClick={() => setDeleting(img)} className="rounded-full p-1.5 text-mauve hover:bg-danger/10 hover:text-danger" title="Supprimer">
                   <Trash2 className="size-4" />
-                </button>
+                </TipButton>
               </div>
             </div>
           ))}

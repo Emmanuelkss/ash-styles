@@ -1,7 +1,8 @@
 import { Clock, CreditCard, Info, Timer } from "lucide-react";
 import { Flyer } from "../components/brand";
 import { PageHeader } from "../components/PageHeader";
-import { ButtonLink } from "../components/ui";
+import { ButtonLink, SectionHeading } from "../components/ui";
+import { Accordion } from "../components/ui/primitives";
 import { useI18n } from "../i18n";
 import { money } from "../lib/format";
 import { useDepositLabel, usePageTitle, useSettings } from "../lib/hooks";
@@ -50,6 +51,29 @@ export function PolicyList({ compact }: { compact?: boolean }) {
   );
 }
 
+export function Faq() {
+  const { t, lang } = useI18n();
+  const { data: s } = useSettings();
+  const deposit = useDepositLabel();
+  if (!s) return null;
+  const tiers = s.payments.lateFeeTiers.map((x) => t("policies.lateTier", { minutes: x.minutes, fee: money(x.feeCents, lang, s.currency) })).join(" ");
+  const items = [
+    { q: t("faq.q1"), a: t("faq.a1", { deposit }) },
+    { q: t("faq.q2"), a: t("faq.a2") },
+    { q: t("faq.q3"), a: t("faq.a3") },
+    { q: t("faq.q4"), a: t("faq.a4", { hours: s.payments.cancellationHours }) },
+    { q: t("faq.q5"), a: tiers },
+    { q: t("faq.q6"), a: t("faq.a6", { n: s.loyalty.stampsRequired, p: s.loyalty.rewardPercent }) },
+    { q: t("faq.q7"), a: t("faq.a7") },
+  ];
+  return (
+    <section className="mx-auto mt-20 max-w-3xl first:mt-0">
+      <SectionHeading eyebrow={t("faq.eyebrow")} title={t("faq.title")} />
+      <Accordion items={items} className="mt-10" />
+    </section>
+  );
+}
+
 export default function Policies() {
   const { t } = useI18n();
   usePageTitle(t("policies.title"));
@@ -61,6 +85,7 @@ export default function Policies() {
           <PolicyList />
           <Flyer src="/brand/policies.jpg" alt={t("policies.title")} className="lg:sticky lg:top-28" />
         </div>
+        <Faq />
         <div className="mt-12 text-center">
           <ButtonLink to="/booking" variant="pink" size="lg">
             {t("nav.book")}

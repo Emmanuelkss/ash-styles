@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import { CalendarHeart, LayoutDashboard, LogOut, Menu, User, X } from "lucide-react";
+import { CalendarHeart, ChevronDown, LayoutDashboard, LogOut, Menu as MenuIcon, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "../../i18n";
 import { useAuth } from "../../lib/auth";
 import { ButtonLink } from "../ui";
+import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "../ui/primitives";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE, Magnetic } from "../motion";
 
@@ -75,27 +76,37 @@ export function Header() {
         <div className="flex items-center gap-2">
           <LangSwitch dark className="hidden sm:flex" />
           {me ? (
-            <div className="hidden items-center gap-1 md:flex">
-              {me.role === "ADMIN" && (
-                <Link to="/admin" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white">
-                  <LayoutDashboard className="size-4" /> {t("nav.admin")}
-                </Link>
-              )}
-              <Link to="/account" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white">
-                <User className="size-4" /> {t("nav.account")}
-              </Link>
-              <button
-                onClick={async () => {
-                  await logout();
-                  navigate("/");
-                }}
-                className="rounded-full p-2 text-white/60 hover:text-white"
-                aria-label={t("nav.logout")}
-                title={t("nav.logout")}
-              >
-                <LogOut className="size-4" />
-              </button>
-            </div>
+            <Menu>
+              <MenuTrigger className="hidden items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm font-medium text-white/85 ring-1 ring-white/15 transition outline-none hover:bg-white/10 hover:text-white focus-visible:ring-pink data-[state=open]:bg-white/10 md:flex">
+                <span className="flex size-8 items-center justify-center rounded-full bg-pink font-display text-base text-ink">{(me.customer?.fullName ?? me.email)[0]?.toUpperCase()}</span>
+                <span className="max-w-28 truncate">{me.customer?.fullName?.split(" ")[0] ?? t("nav.account")}</span>
+                <ChevronDown className="size-4 opacity-60" />
+              </MenuTrigger>
+              <MenuContent>
+                <MenuLabel>{me.email}</MenuLabel>
+                <MenuItem onSelect={() => navigate("/account")}>
+                  <User /> {t("nav.account")}
+                </MenuItem>
+                <MenuItem onSelect={() => navigate("/booking")}>
+                  <CalendarHeart /> {t("nav.book")}
+                </MenuItem>
+                {me.role === "ADMIN" && (
+                  <MenuItem onSelect={() => navigate("/admin")}>
+                    <LayoutDashboard /> {t("nav.admin")}
+                  </MenuItem>
+                )}
+                <MenuSeparator />
+                <MenuItem
+                  className="text-danger [&_svg]:text-danger"
+                  onSelect={async () => {
+                    await logout();
+                    navigate("/");
+                  }}
+                >
+                  <LogOut /> {t("nav.logout")}
+                </MenuItem>
+              </MenuContent>
+            </Menu>
           ) : (
             <Link to="/login" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-white/80 hover:text-white md:flex">
               <User className="size-4" /> {t("nav.login")}
@@ -107,7 +118,7 @@ export function Header() {
             </ButtonLink>
           </Magnetic>
           <button className="rounded-full p-2 text-white lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={open ? t("nav.close") : t("nav.menu")} aria-expanded={open}>
-            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+            {open ? <X className="size-6" /> : <MenuIcon className="size-6" />}
           </button>
         </div>
       </div>

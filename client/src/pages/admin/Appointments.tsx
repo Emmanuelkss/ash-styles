@@ -140,7 +140,7 @@ function AppointmentDrawer({ reference, onClose }: { reference: string; onClose:
   const active = a && ["REQUESTED", "PENDING_PAYMENT", "CONFIRMED"].includes(a.status);
 
   return (
-    <Modal open onClose={onClose} size="lg" title={a ? <span className="flex items-center gap-3">{a.reference} <StatusBadge status={a.status} /></span> : "…"}>
+    <Modal open onClose={onClose} size="lg" side="right" title={a ? <span className="flex items-center gap-3">{a.reference} <StatusBadge status={a.status} /></span> : "…"}>
       {isLoading || !a ? (
         <PageLoader />
       ) : (

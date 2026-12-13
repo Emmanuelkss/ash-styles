@@ -159,3 +159,36 @@ html.lenis body {
     transition: none;
   }
 }
+
+/* ---------- shadcn/ui-style open/close animations (Radix data-state) ---------- */
+@keyframes ui-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ui-fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes ui-dialog-in { from { opacity: 0; transform: translate(var(--dx, 0), calc(var(--dy, 0px) + 24px)) scale(0.96) } to { opacity: 1; transform: translate(var(--dx, 0), var(--dy, 0px)) scale(1) } }
+@keyframes ui-dialog-out { from { opacity: 1; transform: translate(var(--dx, 0), var(--dy, 0px)) scale(1) } to { opacity: 0; transform: translate(var(--dx, 0), calc(var(--dy, 0px) + 16px)) scale(0.97) } }
+@keyframes ui-sheet-in-right { from { transform: translateX(100%) } to { transform: translateX(0) } }
+@keyframes ui-sheet-out-right { from { transform: translateX(0) } to { transform: translateX(100%) } }
+@keyframes ui-sheet-in-left { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+@keyframes ui-sheet-out-left { from { transform: translateX(0) } to { transform: translateX(-100%) } }
+@keyframes ui-pop-in { from { opacity: 0; transform: scale(0.92) translateY(4px) } to { opacity: 1; transform: none } }
+@keyframes ui-pop-out { from { opacity: 1; transform: none } to { opacity: 0; transform: scale(0.95) } }
+@keyframes ui-accordion-down { from { height: 0 } to { height: var(--radix-accordion-content-height) } }
+@keyframes ui-accordion-up { from { height: var(--radix-accordion-content-height) } to { height: 0 } }
+
+.ui-overlay[data-state="open"] { animation: ui-fade-in 0.3s ease both }
+.ui-overlay[data-state="closed"] { animation: ui-fade-out 0.2s ease both }
+.ui-dialog { --dx: 0; --dy: 0px }
+@media (min-width: 640px) { .ui-dialog { --dx: -50%; --dy: -50% } }
+.ui-dialog[data-state="open"] { animation: ui-dialog-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both }
+.ui-dialog[data-state="closed"] { animation: ui-dialog-out 0.2s ease-in both }
+.ui-sheet[data-side="right"][data-state="open"] { animation: ui-sheet-in-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) both }
+.ui-sheet[data-side="right"][data-state="closed"] { animation: ui-sheet-out-right 0.3s cubic-bezier(0.76, 0, 0.24, 1) both }
+.ui-sheet[data-side="left"][data-state="open"] { animation: ui-sheet-in-left 0.5s cubic-bezier(0.22, 1, 0.36, 1) both }
+.ui-sheet[data-side="left"][data-state="closed"] { animation: ui-sheet-out-left 0.3s cubic-bezier(0.76, 0, 0.24, 1) both }
+.ui-pop[data-state="delayed-open"], .ui-pop[data-state="instant-open"], .ui-pop[data-state="open"], .ui-pop[data-state="checked"] { animation: ui-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both }
+.ui-pop[data-state="closed"] { animation: ui-pop-out 0.15s ease-in both }
+.ui-accordion[data-state="open"] { animation: ui-accordion-down 0.35s cubic-bezier(0.22, 1, 0.36, 1) }
+.ui-accordion[data-state="closed"] { animation: ui-accordion-up 0.25s cubic-bezier(0.76, 0, 0.24, 1) }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-overlay, .ui-dialog, .ui-sheet, .ui-pop, .ui-accordion { animation-duration: 1ms !important }
+}

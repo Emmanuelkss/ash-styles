@@ -1,9 +1,11 @@
 import { RevealWords } from "../motion";
 import clsx from "clsx";
-import { Loader2, Star, X } from "lucide-react";
-import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { Loader2, Star } from "lucide-react";
+import { forwardRef, useEffect, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { useI18n } from "../../i18n";
+import { cn } from "../../lib/utils";
+import { CheckboxBox, DialogContent, DialogRoot, SegmentedTabs, Switch } from "./primitives";
 import type { AppointmentStatus, PaymentStatus } from "../../lib/types";
 
 type Variant = "primary" | "pink" | "outline" | "ghost" | "danger" | "light";
@@ -22,7 +24,7 @@ const sizes: Record<Size, string> = {
   lg: "h-14 px-8 text-base gap-2.5",
 };
 export const buttonClass = (variant: Variant = "primary", size: Size = "md", extra?: string) =>
-  clsx(
+  cn(
     "inline-flex items-center justify-center rounded-full font-semibold transition-[color,border-color,box-shadow,transform] duration-300 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 select-none",
     variants[variant],
     sizes[size],
@@ -79,11 +81,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 });
 
 export function Checkbox({ checked, onChange, children, className }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode; className?: string }) {
+  const id = useId();
   return (
-    <label className={clsx("flex cursor-pointer items-start gap-3 text-sm text-ink/80", className)}>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0 cursor-pointer rounded-md border-line accent-ink" />
-      <span>{children}</span>
-    </label>
+    <div className={cn("flex items-start gap-3 text-sm text-ink/80", className)}>
+      <CheckboxBox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+      <label htmlFor={id} className="cursor-pointer">
+        {children}
+      </label>
+    </div>
   );
 }
 
@@ -95,16 +100,7 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
         <span className="block text-sm font-medium text-ink">{label}</span>
         {description && <span className="mt-0.5 block text-xs text-mauve">{description}</span>}
       </label>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={clsx("relative h-7 w-12 shrink-0 rounded-full transition", checked ? "bg-ink" : "bg-line")}
-      >
-        <span className={clsx("absolute top-1 size-5 rounded-full bg-white shadow transition-all", checked ? "left-6 bg-pink" : "left-1")} />
-      </button>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }
@@ -211,40 +207,35 @@ export function Stars({ value, size = 16, onChange }: { value: number; size?: nu
   );
 }
 
-export function Modal({ open, onClose, title, children, size = "md", footer }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; size?: "sm" | "md" | "lg" | "xl"; footer?: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  size = "md",
+  footer,
+  side,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: ReactNode;
+  children: ReactNode;
+  size?: "sm" | "md" | "lg" | "xl";
+  footer?: ReactNode;
+  /** Slide in from the side (sheet) instead of a centred dialog. */
+  side?: "left" | "right";
+}) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     window.__lenis?.stop();
-    ref.current?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      window.__lenis?.start();
-    };
-  }, [open, onClose]);
-  if (!open) return null;
-  const widths = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" };
+    return () => window.__lenis?.start();
+  }, [open]);
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 animate-fade-in bg-ink/50 backdrop-blur-sm" onClick={onClose} />
-      <div ref={ref} tabIndex={-1} className={clsx("relative flex max-h-[92vh] w-full animate-scale-in flex-col overflow-hidden rounded-t-3xl bg-white shadow-lift outline-none sm:rounded-3xl", widths[size])}>
-        {title !== undefined && (
-          <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
-            <div className="font-display text-xl">{title}</div>
-            <button onClick={onClose} className="rounded-full p-2 text-mauve transition hover:bg-sand hover:text-ink" aria-label="Close">
-              <X className="size-5" />
-            </button>
-          </div>
-        )}
-        <div className="overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-3 border-t border-line bg-cream/60 px-6 py-4">{footer}</div>}
-      </div>
-    </div>
+    <DialogRoot open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent title={title} hideTitle={title === undefined} size={size} footer={footer} side={side}>
+        {children}
+      </DialogContent>
+    </DialogRoot>
   );
 }
 
@@ -327,26 +318,8 @@ export function ServiceImage({ src, alt, className }: { src: string | null | und
   );
 }
 
-export function Tabs<T extends string>({ value, onChange, items, className }: { value: T; onChange: (v: T) => void; items: { value: T; label: ReactNode; count?: number }[]; className?: string }) {
-  return (
-    <div className={clsx("-mx-1 flex gap-1 overflow-x-auto px-1 pb-1", className)} role="tablist">
-      {items.map((it) => (
-        <button
-          key={it.value}
-          role="tab"
-          aria-selected={value === it.value}
-          onClick={() => onChange(it.value)}
-          className={clsx(
-            "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition",
-            value === it.value ? "bg-ink text-white shadow-soft" : "bg-white text-ink/70 ring-1 ring-line hover:text-ink",
-          )}
-        >
-          {it.label}
-          {it.count != null && <span className={clsx("rounded-full px-1.5 text-xs", value === it.value ? "bg-pink text-ink" : "bg-sand")}>{it.count}</span>}
-        </button>
-      ))}
-    </div>
-  );
+export function Tabs<T extends string>(props: { value: T; onChange: (v: T) => void; items: { value: T; label: ReactNode; count?: number }[]; className?: string }) {
+  return <SegmentedTabs {...props} />;
 }
 
 export function Instagram({ className }: { className?: string }) {

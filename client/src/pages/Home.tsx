@@ -4,6 +4,7 @@ import { CursorBubble, EASE, Magnetic, Parallax, RevealLetters, RevealWords, Scr
 import { ArrowRight, CalendarCheck, Gem, HeartHandshake, Scissors, Sparkles, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ServiceCard } from "../components/ServiceCard";
+import { Faq } from "./Policies";
 import { ButtonLink, Instagram, SectionHeading, Skeleton, StarIcon, Stars } from "../components/ui";
 import { useI18n } from "../i18n";
 import { money } from "../lib/format";
@@ -370,6 +371,9 @@ export default function Home() {
       <GalleryPreview />
       <Reviews />
       <Loyalty />
+      <div className="container-page pb-24">
+        <Faq />
+      </div>
       <FinalCta />
     </div>
   );

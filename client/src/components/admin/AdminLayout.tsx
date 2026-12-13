@@ -1,10 +1,10 @@
 import clsx from "clsx";
-import { CalendarDays, Clock, CreditCard, ExternalLink, Image, LayoutDashboard, LogOut, Mail, Menu, Scissors, Settings, Star, Tag, Users, X } from "lucide-react";
+import { CalendarDays, Clock, CreditCard, ExternalLink, Image, LayoutDashboard, LogOut, Mail, Menu, Scissors, Settings, Star, Tag, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/auth";
 import { DemoRibbon } from "../layout/PublicLayout";
-import { PageLoader } from "../ui";
+import { Modal, PageLoader } from "../ui";
 
 const NAV = [
   { to: "/admin", label: "Vue d'ensemble", icon: LayoutDashboard, end: true },
@@ -76,17 +76,11 @@ export function AdminLayout() {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
         <Sidebar />
       </aside>
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-72 animate-fade-in">
-            <Sidebar onNavigate={() => setOpen(false)} />
-          </div>
-          <button className="absolute top-5 right-5 rounded-full bg-white p-2" onClick={() => setOpen(false)} aria-label="Fermer">
-            <X className="size-5" />
-          </button>
+      <Modal open={open} onClose={() => setOpen(false)} side="left">
+        <div className="h-full min-h-[100dvh]">
+          <Sidebar onNavigate={() => setOpen(false)} />
         </div>
-      )}
+      </Modal>
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-cream/90 px-5 backdrop-blur lg:hidden">
           <button onClick={() => setOpen(true)} className="rounded-full p-2 hover:bg-sand" aria-label="Menu">

@@ -1,3 +1,4 @@
+import { TipButton } from "../../components/ui/primitives";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Star, Trash2 } from "lucide-react";
@@ -457,24 +458,24 @@ export default function Services() {
                             </p>
                           </div>
                           <div className="flex items-center gap-1">
-                            <button title="Monter" onClick={() => { const ids = move(list, i, -1); if (ids) reorder.mutate({ kind: "services", ids }); }} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" disabled={i === 0}>
+                            <TipButton title="Monter" onClick={() => { const ids = move(list, i, -1); if (ids) reorder.mutate({ kind: "services", ids }); }} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" disabled={i === 0}>
                               <ArrowUp className="size-4" />
-                            </button>
-                            <button title="Descendre" onClick={() => { const ids = move(list, i, 1); if (ids) reorder.mutate({ kind: "services", ids }); }} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" disabled={i === list.length - 1}>
+                            </TipButton>
+                            <TipButton title="Descendre" onClick={() => { const ids = move(list, i, 1); if (ids) reorder.mutate({ kind: "services", ids }); }} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" disabled={i === list.length - 1}>
                               <ArrowDown className="size-4" />
-                            </button>
-                            <button title={s.featured ? "Retirer de la vedette" : "Mettre en vedette"} onClick={() => patch.mutate({ id: s.id, body: { featured: !s.featured } })} className="rounded-full p-2 hover:bg-sand">
+                            </TipButton>
+                            <TipButton title={s.featured ? "Retirer de la vedette" : "Mettre en vedette"} onClick={() => patch.mutate({ id: s.id, body: { featured: !s.featured } })} className="rounded-full p-2 hover:bg-sand">
                               <Star className={clsx("size-4", s.featured ? "fill-pink text-pink" : "text-mauve")} />
-                            </button>
-                            <button title={s.active ? "Masquer" : "Afficher"} onClick={() => patch.mutate({ id: s.id, body: { active: !s.active } })} className="rounded-full p-2 text-mauve hover:bg-sand">
+                            </TipButton>
+                            <TipButton title={s.active ? "Masquer" : "Afficher"} onClick={() => patch.mutate({ id: s.id, body: { active: !s.active } })} className="rounded-full p-2 text-mauve hover:bg-sand">
                               {s.active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-                            </button>
-                            <button title="Modifier" onClick={() => setEditing(s)} className="rounded-full p-2 text-ink hover:bg-sand">
+                            </TipButton>
+                            <TipButton title="Modifier" onClick={() => setEditing(s)} className="rounded-full p-2 text-ink hover:bg-sand">
                               <Pencil className="size-4" />
-                            </button>
-                            <button title="Supprimer" onClick={() => setDeleting(s)} className="rounded-full p-2 text-mauve hover:bg-danger/10 hover:text-danger">
+                            </TipButton>
+                            <TipButton title="Supprimer" onClick={() => setDeleting(s)} className="rounded-full p-2 text-mauve hover:bg-danger/10 hover:text-danger">
                               <Trash2 className="size-4" />
-                            </button>
+                            </TipButton>
                           </div>
                         </div>
                       );
@@ -499,18 +500,18 @@ export default function Services() {
                   {c._count?.services ?? 0} service(s) {c.audience && `· ${c.audience}`}
                 </p>
               </div>
-              <button onClick={() => { const ids = move(cats, i, -1); if (ids) reorder.mutate({ kind: "categories", ids }); }} disabled={i === 0} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" title="Monter">
+              <TipButton onClick={() => { const ids = move(cats, i, -1); if (ids) reorder.mutate({ kind: "categories", ids }); }} disabled={i === 0} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" title="Monter">
                 <ArrowUp className="size-4" />
-              </button>
-              <button onClick={() => { const ids = move(cats, i, 1); if (ids) reorder.mutate({ kind: "categories", ids }); }} disabled={i === cats.length - 1} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" title="Descendre">
+              </TipButton>
+              <TipButton onClick={() => { const ids = move(cats, i, 1); if (ids) reorder.mutate({ kind: "categories", ids }); }} disabled={i === cats.length - 1} className="rounded-full p-2 text-mauve hover:bg-sand disabled:opacity-30" title="Descendre">
                 <ArrowDown className="size-4" />
-              </button>
-              <button onClick={() => setEditingCat(c)} className="rounded-full p-2 hover:bg-sand" title="Modifier">
+              </TipButton>
+              <TipButton onClick={() => setEditingCat(c)} className="rounded-full p-2 hover:bg-sand" title="Modifier">
                 <Pencil className="size-4" />
-              </button>
-              <button onClick={() => delCat.mutate(c.id)} className="rounded-full p-2 text-mauve hover:bg-danger/10 hover:text-danger" title="Supprimer">
+              </TipButton>
+              <TipButton onClick={() => delCat.mutate(c.id)} className="rounded-full p-2 text-mauve hover:bg-danger/10 hover:text-danger" title="Supprimer">
                 <Trash2 className="size-4" />
-              </button>
+              </TipButton>
             </div>
           ))}
         </div>
