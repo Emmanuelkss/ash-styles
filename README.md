@@ -9,7 +9,7 @@ Booking and business platform for **Ash Styles**, braiding and protective styles
 
 - **Online payments** (Stripe): the $10 deposit is paid by card at booking, the balance can be paid online, receipts and refunds sync automatically. Without Stripe keys, bookings wait for the deposit by Interac or in person. Setup: [docs/STRIPE.md](docs/STRIPE.md).
 
-## Run the demo on your computer
+## Run it on your computer
 
 You need **Node.js 20+** ([nodejs.org](https://nodejs.org)) and **Docker Desktop** ([docker.com](https://www.docker.com/products/docker-desktop/)) for the database.
 
@@ -19,23 +19,32 @@ cd ash-styles
 
 docker compose up -d                      # starts PostgreSQL
 cp server/.env.example server/.env        # Windows cmd: copy server\.env.example server\.env
-npm run setup                             # installs, generates the DB client, creates tables, loads demo data
+npm run setup                             # installs, creates tables, loads the real services, prices and policies
 npm run dev                               # starts the site
 ```
 
-Open **http://localhost:5173**.
+Open **http://localhost:5173**. The admin dashboard is at **/admin**.
 
-| Demo account | Email | Password |
-| --- | --- | --- |
-| Admin (Ash) | `admin@ashstyles.demo` | `AshStyles2026!` |
-| Client | `maya.demo@example.com` | `Cliente2026!` |
+**Admin accounts.** Put the admin emails in `server/.env`, comma-separated:
 
-The login page also shows these accounts while demo mode is on. The admin dashboard is at **http://localhost:5173/admin**.
+```env
+ADMIN_EMAILS=first@example.com,second@example.com
+```
 
-- Emails are not sent in the demo: they are saved as HTML files in `server/tmp/emails/` so you can open them.
-- If you see “@prisma/client did not initialize yet”, run `npm run db:generate`, then `npm run db:seed:demo`.
-- `npm run db:reset:demo` wipes the database and reloads fresh demo data.
+Then either sign up on the site with one of those emails and verify it (the account becomes admin), or create it directly from a terminal (type the password yourself, never share it):
+
+```bash
+npm run admin:create -- first@example.com "A-strong-password-1"
+```
+
+New-booking notifications go to these emails unless *Admin → Paramètres* sets another address.
+
+- Emails are not sent until SMTP is configured: they are saved as HTML files in `server/tmp/emails/` so you can open them (the verification link is in there).
+- `npm run db:reset` wipes your local database and reloads the real services (no demo data). It deletes every booking and account in that database.
+- If you see "@prisma/client did not initialize yet", run `npm run db:generate`.
 - No Docker? Install PostgreSQL 16, create a user `ash` / password `ash` and a database `ash_styles`, or change `DATABASE_URL` in `server/.env`.
+
+**Demo mode** (sample clients, bookings and the `admin@ashstyles.demo` login, for showing the app): `npm run setup:demo` and set `VITE_DEMO_MODE=true` in `client/.env.development`. Never in production: the server refuses to load demo data when `NODE_ENV=production`.
 
 ## What is placeholder for now
 

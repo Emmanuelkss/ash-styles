@@ -121,7 +121,7 @@ publicRouter.post("/contact", formLimiter, async (req, res) => {
     }),
   );
   const s = await getSettings();
-  const to = s.adminNotifyEmail || s.email;
+  const to = s.adminNotifyEmail || env.adminEmails.join(", ") || s.email;
   if (!to) throw badRequest("CONTACT_UNAVAILABLE", "Contact by email is not configured yet. Please call us.");
   const r = T.contactMessageEmail(brandOf(s), data);
   await sendEmail({ to, ...r, template: "contact", replyTo: data.email });

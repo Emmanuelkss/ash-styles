@@ -19,6 +19,7 @@ export default defineConfig({
       STRIPE_WEBHOOK_SECRET: "whsec_test_fake",
       SMTP_HOST: "",
       DISABLE_JOBS: "true",
+      ADMIN_EMAILS: "owner@example.com, second.owner@example.com",
       LOG_LEVEL: process.env.LOG_LEVEL ?? "silent",
     },
   },

@@ -39,6 +39,13 @@ async function linkGuestCustomer(userId: string, userEmail: string) {
   if (guest && !guest.userId && !own) await prisma.customer.update({ where: { id: guest.id }, data: { userId } });
 }
 
+/** Accounts listed in ADMIN_EMAILS become administrators, but only once they proved they own the address. */
+async function promoteListedAdmin(user: { id: string; email: string; role: "CUSTOMER" | "ADMIN"; emailVerifiedAt: Date | null }): Promise<"CUSTOMER" | "ADMIN"> {
+  if (user.role === "ADMIN" || !user.emailVerifiedAt || !env.adminEmails.includes(user.email.toLowerCase())) return user.role;
+  await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
+  return "ADMIN" as const;
+}
+
 export async function meResponse(userId: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { customer: true } });
   return {
@@ -87,7 +94,8 @@ authRouter.post("/login", authLimiter, async (req, res) => {
   const ok = await bcrypt.compare(data.password, user?.passwordHash ?? "$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinva");
   if (!user || !ok) throw unauthorized("Incorrect email or password");
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  setSessionCookie(res, { id: user.id, email: user.email, role: user.role });
+  const role = await promoteListedAdmin(user);
+  setSessionCookie(res, { id: user.id, email: user.email, role });
   res.json(await meResponse(user.id));
 });
 
@@ -110,6 +118,7 @@ authRouter.post("/verify-email", authLimiter, async (req, res) => {
     prisma.user.update({ where: { id: row.userId }, data: { emailVerifiedAt: new Date() } }),
   ]);
   await linkGuestCustomer(row.userId, row.user.email);
+  await promoteListedAdmin({ ...row.user, emailVerifiedAt: new Date() });
   res.json({ ok: true });
 });
 

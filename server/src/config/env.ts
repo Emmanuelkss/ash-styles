@@ -12,6 +12,9 @@ const schema = z.object({
     .optional()
     .transform((v) => (v === undefined ? undefined : v === "true")),
 
+  /** Comma-separated: these accounts become administrators once their email is verified. */
+  ADMIN_EMAILS: z.string().optional(),
+
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
 
@@ -50,4 +53,8 @@ export const env = {
   cookieSecure: parsed.data.COOKIE_SECURE ?? parsed.data.NODE_ENV === "production",
   stripeEnabled: Boolean(parsed.data.STRIPE_SECRET_KEY && parsed.data.STRIPE_WEBHOOK_SECRET),
   smtpEnabled: Boolean(parsed.data.SMTP_HOST),
+  adminEmails: (parsed.data.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
 };

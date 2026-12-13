@@ -80,7 +80,7 @@ export async function notifyBookingCreated(appointmentId: string, manageToken?: 
     const r = a.status === "REQUESTED" ? T.bookingRequestedEmail(brand, a.locale, d) : T.bookingConfirmedEmail(brand, a.locale, d);
     await sendEmail({ to: a.customer.email, ...r, template: a.status === "REQUESTED" ? "booking-requested" : "booking-confirmed", replyTo: s.email ?? undefined });
   }
-  const adminTo = s.adminNotifyEmail || s.email;
+  const adminTo = s.adminNotifyEmail || env.adminEmails.join(", ") || s.email;
   if (adminTo) {
     const r = T.adminNewBookingEmail(brand, {
       reference: a.reference,

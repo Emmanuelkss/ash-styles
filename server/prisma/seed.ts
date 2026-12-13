@@ -11,6 +11,10 @@ import crypto from "node:crypto";
 
 const prisma = new PrismaClient();
 const DEMO = process.argv.includes("--demo");
+if (DEMO && process.env.NODE_ENV === "production") {
+  console.error("Refusing to load demo data in production (NODE_ENV=production).");
+  process.exit(1);
+}
 const $ = (dollars: number) => Math.round(dollars * 100);
 
 type Variant = { fr: string; en: string; price: number; minutes?: number };
