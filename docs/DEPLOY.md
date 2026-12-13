@@ -31,18 +31,20 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 
 Never use the demo data in production: do **not** run `db:seed:demo` there.
 
-## Example: Render
+## Render (recommended)
 
-1. Create a **PostgreSQL** database on [render.com](https://render.com) and copy its *Internal Database URL*.
-2. Create a **Web Service** from the GitHub repo `Emmanuelkss/ash-styles`. Render detects the `Dockerfile`.
-3. Add the environment variables above (with `DATABASE_URL` from step 1).
-4. Deploy. On each start the container applies new database migrations, then starts the server. Health check path: `/api/health`.
-5. Once, in the service's **Shell**, load your services, prices, hours and policies, and create Ash's admin account:
-   ```bash
-   ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a-strong-password' npm run db:seed
-   ```
-6. Add your domain under **Settings → Custom domains** and update `APP_URL`.
-7. Create the live Stripe webhook (see [STRIPE.md](STRIPE.md)).
+The repo has a ready-made [`render.yaml`](../render.yaml): a web service and a PostgreSQL database (both paid monthly plans; check Render's pricing page), and a 1 GB disk for photos uploaded in the admin.
+
+1. Sign in to [render.com](https://render.com) with GitHub and allow access to `Emmanuelkss/ash-styles`.
+2. **New → Blueprint**, pick the repo. Render reads `render.yaml` and asks for the secret values:
+   - `APP_URL`: your address, e.g. `https://ashstyles.ca` (the `…onrender.com` address at first)
+   - `ADMIN_EMAILS`: the admin emails, comma-separated
+   - `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`: from your email provider (Resend: host `smtp.resend.com`, user `resend`, password = API key)
+   - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`: live keys (see [STRIPE.md](STRIPE.md))
+3. Deploy. Each start applies database migrations. Each push to `main` redeploys.
+4. Once, in the service's **Shell** tab: `npm run db:seed` (services, prices, hours, policies). Then sign up on the site with an admin email and verify it, or run `npm run admin:create -- you@example.com "password"` in the Shell.
+5. **Settings → Custom Domains**: add your domain, follow the DNS instructions at your registrar, then update `APP_URL`.
+6. Create the live Stripe webhook to `https://YOUR-DOMAIN/api/stripe/webhook`.
 
 ## Without Docker
 

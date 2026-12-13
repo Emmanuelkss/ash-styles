@@ -20,8 +20,8 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/server server
 COPY --from=build /app/client/dist client/dist
-RUN mkdir -p server/uploads server/tmp && chown -R node:node server/uploads server/tmp
-USER node
+# Runs as root so it can write to a mounted disk for uploaded photos (Render/Fly volumes).
+RUN mkdir -p server/uploads server/tmp
 WORKDIR /app/server
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD node -e "fetch('http://localhost:'+(process.env.PORT||4000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
