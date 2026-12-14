@@ -67,7 +67,15 @@ const schema = z.object({
   emailBookingConfirmation: z.boolean(),
   emailReminders: z.boolean(),
   reminderHoursBefore: z.number().int().min(1).max(24 * 7),
-  adminNotifyEmail: z.string().trim().email().max(200).nullable().optional().or(z.literal("")).transform((v) => v || null),
+  // One or more addresses, separated by commas.
+  adminNotifyEmail: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => v === "" || v.split(",").every((e) => z.string().trim().email().safeParse(e).success), "Adresse courriel invalide")
+    .transform((v) => v.split(",").map((e) => e.trim()).filter(Boolean).join(", ") || null)
+    .nullable()
+    .optional(),
 });
 
 settingsRouter.get("/", async (_req, res) => {
