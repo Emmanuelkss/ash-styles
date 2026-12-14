@@ -15,6 +15,8 @@ export const en: Dict = {
   "nav.close": "Close",
   "nav.policies": "Policies",
 
+  "address.title": "Salon address",
+  "address.directions": "Get directions",
   "common.from": "From",
   "common.bookNow": "Book",
   "common.learnMore": "View details",

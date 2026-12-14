@@ -15,6 +15,8 @@ export const fr = {
   "nav.policies": "Politiques",
 
   // Common
+  "address.title": "Adresse du salon",
+  "address.directions": "Itinéraire",
   "common.from": "À partir de",
   "common.bookNow": "Réserver",
   "common.learnMore": "Voir le détail",

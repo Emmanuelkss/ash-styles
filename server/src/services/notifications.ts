@@ -14,7 +14,7 @@ export function brandOf(s: BusinessSettings): T.Brand {
     businessName: s.businessName,
     phone: s.phone,
     email: s.email,
-    address: [s.addressLine, s.city].filter(Boolean).join(", "),
+    address: [s.addressLine, s.city, s.province].filter(Boolean).join(", "),
     instagramUrl: s.instagramUrl,
     currency: s.currency,
   };

@@ -91,6 +91,15 @@ function appointmentRows(d: AppointmentEmailData, lang: Lang, currency: string):
   return r;
 }
 
+/** Salon address with a directions link, shown under every appointment summary. */
+function where(brand: Brand, lang: Lang) {
+  if (!brand.address) return "";
+  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(brand.address)}`;
+  return `<div style="background:${C.blush};border-radius:14px;padding:16px 20px;margin:8px 0 16px;font-size:14px">
+<strong>📍 ${t(lang, "Adresse du salon", "Salon address")}</strong><br>${esc(brand.address)}<br>
+<a href="${maps}" style="color:${C.ink};font-weight:600">${t(lang, "Itinéraire", "Get directions")} →</a></div>`;
+}
+
 function policies(d: AppointmentEmailData, lang: Lang) {
   if (!d.policyLines.length) return "";
   return `<div style="background:${C.cream};border-radius:14px;padding:16px 20px;margin-top:8px;font-size:13px;color:${C.mauve}">
@@ -105,7 +114,7 @@ export function bookingConfirmedEmail(brand: Brand, lang: Lang, d: AppointmentEm
     title,
     `<p>${t(lang, "Bonjour", "Hi")} ${esc(d.customerName)},</p>
 <p>${t(lang, "Merci d'avoir réservé chez", "Thank you for booking with")} ${esc(brand.businessName)}! ${t(lang, "Voici les détails de votre rendez-vous.", "Here are your appointment details.")}</p>
-${rows(appointmentRows(d, lang, brand.currency))}
+${rows(appointmentRows(d, lang, brand.currency))}${where(brand, lang)}
 ${button(d.manageUrl, t(lang, "Gérer mon rendez-vous", "Manage my appointment"))}
 ${policies(d, lang)}
 <p style="margin-top:24px">${t(lang, "À très bientôt", "See you soon")} &#9733;</p>`,
@@ -130,7 +139,7 @@ export function bookingRequestedEmail(brand: Brand, lang: Lang, d: AppointmentEm
         ? t(lang, `Pour confirmer, envoyez le dépôt de <strong>${esc(dep)}</strong> (virement Interac ou en personne). Vous recevrez une confirmation dès sa réception.`, `To confirm it, send the <strong>${esc(dep)}</strong> deposit (Interac e-Transfer or in person). You'll get a confirmation as soon as it's received.`)
         : t(lang, "Vous recevrez une confirmation sous peu.", "You'll receive a confirmation shortly.")
     }</p>
-${rows(appointmentRows(d, lang, brand.currency))}
+${rows(appointmentRows(d, lang, brand.currency))}${where(brand, lang)}
 ${button(d.manageUrl, t(lang, "Voir mon rendez-vous", "View my appointment"))}
 ${policies(d, lang)}`,
   );
@@ -180,7 +189,7 @@ export function reminderEmail(brand: Brand, lang: Lang, d: AppointmentEmailData)
     title,
     `<p>${t(lang, "Bonjour", "Hi")} ${esc(d.customerName)},</p>
 <p>${t(lang, "Petit rappel : on vous attend bientôt!", "A quick reminder: we'll see you soon!")}</p>
-${rows(appointmentRows(d, lang, brand.currency))}
+${rows(appointmentRows(d, lang, brand.currency))}${where(brand, lang)}
 ${button(d.manageUrl, t(lang, "Voir mon rendez-vous", "View my appointment"))}
 ${policies(d, lang)}`,
   );
@@ -220,7 +229,7 @@ export function rescheduledEmail(brand: Brand, lang: Lang, d: AppointmentEmailDa
     title,
     `<p>${t(lang, "Bonjour", "Hi")} ${esc(d.customerName)},</p>
 <p>${t(lang, "Votre rendez-vous a été déplacé.", "Your appointment has been moved.")} <span style="color:${C.mauve};text-decoration:line-through">${esc(d.previousWhen)}</span></p>
-${rows(appointmentRows(d, lang, brand.currency))}
+${rows(appointmentRows(d, lang, brand.currency))}${where(brand, lang)}
 ${button(d.manageUrl, t(lang, "Gérer mon rendez-vous", "Manage my appointment"))}`,
   );
   return { subject: `${title} — ${d.reference}`, html, text: textify([title, `${d.previousWhen} → ${d.when}`, d.manageUrl]) };

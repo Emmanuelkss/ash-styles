@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, CreditCard, Gift, Ta
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { SalonAddress } from "../components/SalonAddress";
 import { SlotPicker } from "../components/booking/SlotPicker";
 import { Badge, Button, Checkbox, ErrorState, Field, Input, PageLoader, ServiceImage, Skeleton, Textarea } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -208,6 +209,7 @@ export default function Booking() {
                 <span className="text-mauve">—</span>
               )}
             </div>
+            <SalonAddress compact />
           </div>
           {quote && (
             <div className="space-y-2 border-t border-line bg-cream/60 p-5 text-sm">

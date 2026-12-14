@@ -2,6 +2,7 @@ import { CalendarDays, Clock, Download, FileText, Receipt } from "lucide-react";
 import { useI18n } from "../i18n";
 import { dateLong, dateShort, duration, money, time } from "../lib/format";
 import type { Appointment } from "../lib/types";
+import { SalonAddress } from "./SalonAddress";
 import { PaymentBadge, ServiceImage, StatusBadge } from "./ui";
 
 export function receiptUrl(number: string, token?: string | null) {
@@ -30,6 +31,7 @@ export function AppointmentSummary({ a }: { a: Appointment }) {
           </span>
         </div>
         {a.notes && <p className="mt-3 rounded-2xl bg-sand/60 px-4 py-3 text-sm text-ink/75">« {a.notes} »</p>}
+        <SalonAddress className="mt-4" />
       </div>
     </div>
   );
