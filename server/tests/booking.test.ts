@@ -101,6 +101,17 @@ describe("Stripe webhooks", () => {
     expect(await prisma.receipt.count()).toBe(1);
   });
 
+  it("confirms from Stripe directly when the webhook never arrives", async () => {
+    const { res } = await book();
+    const payment = await prisma.payment.findFirstOrThrow({ where: { appointment: { reference: res.body.reference } } });
+    const view = () => request(app).get(`/api/booking/bookings/${res.body.reference}?token=${res.body.manageToken}`).set(H);
+    expect((await view()).body.status).toBe("PENDING_PAYMENT");
+    stripe.checkout.sessions.retrieve.mockResolvedValue({ id: payment.stripeCheckoutSessionId, status: "complete", payment_status: "paid", payment_intent: "pi_r", amount_total: 1000 });
+    const after = await view();
+    expect(after.body.status).toBe("CONFIRMED");
+    expect(after.body.paidCents).toBe(1000);
+  });
+
   it("releases the slot when the checkout expires unpaid", async () => {
     const { res, service, startAt } = await book();
     const payment = await prisma.payment.findFirstOrThrow({ where: { appointment: { reference: res.body.reference } } });

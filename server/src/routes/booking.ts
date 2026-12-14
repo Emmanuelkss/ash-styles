@@ -9,7 +9,7 @@ import { body, query } from "../middleware/validate.js";
 import { availabilityForMonth, slotsForDate } from "../services/availability.js";
 import { env } from "../config/env.js";
 import { canAccess, cancelAppointment, createBooking, fallbackToManualDeposit, findByReference, hoursUntil, rescheduleAppointment } from "../services/booking.js";
-import { createCheckout } from "../services/stripe.js";
+import { reconcileCheckouts, createCheckout } from "../services/stripe.js";
 import { paidCents as paidOf } from "../services/notifications.js";
 import { buildQuote } from "../services/pricing.js";
 import { receiptPdfByNumber } from "../services/receipts.js";
@@ -116,7 +116,12 @@ async function loadAccessible(reference: string, token: string | undefined, req:
 
 bookingRouter.get("/bookings/:reference", async (req, res) => {
   const { token } = query(req, accessSchema);
-  const a = await loadAccessible(String(req.params.reference), token, req);
+  let a = await loadAccessible(String(req.params.reference), token, req);
+  // Customer back from Stripe: confirm from Stripe directly if the webhook hasn't arrived yet.
+  if (env.stripeEnabled && a.payments.some((p) => p.provider === "STRIPE" && p.status === "PENDING")) {
+    await reconcileCheckouts(a.id);
+    a = await loadAccessible(String(req.params.reference), token, req);
+  }
   const s = await getSettings();
   const hours = hoursUntil(a);
   const active = ["REQUESTED", "PENDING_PAYMENT", "CONFIRMED"].includes(a.status);

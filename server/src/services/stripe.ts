@@ -255,6 +255,27 @@ async function onCheckoutPaid(session: Stripe.Checkout.Session) {
   sendReceiptEmail(outcome.receipt.number).catch((err) => logger.error({ err }, "receipt email failed"));
 }
 
+/**
+ * Backup for a late or failed webhook: asks Stripe directly about this booking's open checkouts
+ * (called when the customer is waiting on the confirmation page). Safe to repeat.
+ */
+export async function reconcileCheckouts(appointmentId: string) {
+  const s = stripe();
+  if (!s) return;
+  const pending = await prisma.payment.findMany({
+    where: { appointmentId, provider: "STRIPE", status: "PENDING", stripeCheckoutSessionId: { not: null }, createdAt: { gt: new Date(Date.now() - 6 * 3600_000) } },
+  });
+  for (const p of pending) {
+    try {
+      const session = await s.checkout.sessions.retrieve(p.stripeCheckoutSessionId!);
+      if (session.payment_status === "paid") await onCheckoutPaid(session);
+      else if (session.status === "expired") await onCheckoutExpired(session);
+    } catch (err) {
+      logger.warn({ err, paymentId: p.id }, "could not check the checkout with Stripe");
+    }
+  }
+}
+
 async function onCheckoutExpired(session: Stripe.Checkout.Session) {
   const payment = await prisma.payment.findFirst({ where: { stripeCheckoutSessionId: session.id } });
   if (!payment || payment.status !== "PENDING") return;

@@ -62,6 +62,7 @@ export function fakeStripe() {
       sessions: {
         create: vi.fn(async (params: Stripe.Checkout.SessionCreateParams) => ({ id: `cs_test_${++n}`, url: `https://checkout.stripe.test/cs_test_${n}`, ...params })),
         expire: vi.fn(async (id: string) => ({ id, status: "expired" })),
+        retrieve: vi.fn(async (id: string) => ({ id, status: "open", payment_status: "unpaid" }) as Record<string, unknown>),
       },
     },
     paymentIntents: {
