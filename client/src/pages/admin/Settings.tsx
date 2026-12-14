@@ -26,19 +26,39 @@ function Section({ title, text, children }: { title: string; text?: string; chil
 }
 
 function EmailLog() {
-  const { data } = useQuery({ queryKey: ["admin", "emails"], queryFn: () => api.get<{ id: string; to: string; subject: string; status: string; createdAt: string; template: string }[]>("/admin/emails") });
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ["admin", "emails"],
+    queryFn: () => api.get<{ id: string; to: string; subject: string; status: string; error: string | null; createdAt: string; template: string }[]>("/admin/emails"),
+  });
+  const test = useMutation({
+    mutationFn: () => api.post<{ status: string; to: string; error: string | null; smtpConfigured: boolean; from: string }>("/admin/emails/test"),
+    onSuccess: (r) => {
+      qc.invalidateQueries({ queryKey: ["admin", "emails"] });
+      if (r.status === "sent") toast.success(`Courriel test envoyé à ${r.to}. Vérifiez votre boîte (et les indésirables).`);
+      else if (!r.smtpConfigured) toast.error("Aucun service d'envoi configuré (SMTP_HOST vide sur le serveur).");
+      else toast.error(`Échec de l'envoi depuis ${r.from} : ${r.error ?? "erreur inconnue"}`, { duration: 15000 });
+    },
+    onError: onAdminError,
+  });
   return (
-    <Section title="Courriels envoyés" text="Les 100 derniers courriels automatiques. « skipped » = aucun service d'envoi configuré (mode démo).">
+    <Section title="Courriels envoyés" text="Les 100 derniers courriels automatiques. « skipped » = aucun service d'envoi configuré. Pour un échec, la raison est affichée sous la ligne.">
+      <Button variant="outline" size="sm" className="mb-4" loading={test.isPending} onClick={() => test.mutate()}>
+        Envoyer un courriel test (à moi)
+      </Button>
       <div className="max-h-[480px] divide-y divide-line overflow-y-auto text-sm">
         {data?.map((e) => (
-          <div key={e.id} className="flex flex-wrap items-center gap-3 py-2.5">
-            <span className="w-32 text-mauve">
-              {dateShort(e.createdAt, "fr")} {time(e.createdAt, "fr")}
-            </span>
-            <span className="min-w-0 flex-1 truncate">
-              <span className="font-semibold">{e.subject}</span> <span className="text-mauve">→ {e.to}</span>
-            </span>
-            <Badge tone={e.status === "sent" ? "success" : e.status === "failed" ? "danger" : "neutral"}>{e.status}</Badge>
+          <div key={e.id} className="py-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="w-32 text-mauve">
+                {dateShort(e.createdAt, "fr")} {time(e.createdAt, "fr")}
+              </span>
+              <span className="min-w-0 flex-1 truncate">
+                <span className="font-semibold">{e.subject}</span> <span className="text-mauve">→ {e.to}</span>
+              </span>
+              <Badge tone={e.status === "sent" ? "success" : e.status === "failed" ? "danger" : "neutral"}>{e.status}</Badge>
+            </div>
+            {e.error && <p className="mt-1 break-words rounded-xl bg-danger/5 px-3 py-2 font-mono text-xs text-danger">{e.error}</p>}
           </div>
         ))}
         {!data?.length && <p className="text-mauve">Aucun courriel.</p>}

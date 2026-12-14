@@ -8,6 +8,8 @@ import { recordManualRefund } from "../../services/booking.js";
 import { refundStripePayment } from "../../services/stripe.js";
 import { deleteImage, saveImage } from "../../services/storage.js";
 import { TIME_RE } from "../../lib/time.js";
+import { env } from "../../config/env.js";
+import { sendEmail } from "../../services/email.js";
 
 export const contentRouter = Router();
 const text = (max: number) => z.string().trim().max(max);
@@ -269,4 +271,18 @@ contentRouter.delete("/newsletter/:id", async (req, res) => {
 
 contentRouter.get("/emails", async (_req, res) => {
   res.json(await prisma.emailLog.findMany({ orderBy: { createdAt: "desc" }, take: 100 }));
+});
+
+/** Sends a test email to the signed-in admin and reports the exact result (to check the SMTP setup). */
+contentRouter.post("/emails/test", async (req, res) => {
+  const to = req.user!.email;
+  const ok = await sendEmail({
+    to,
+    subject: "Test d'envoi — Ash Styles",
+    html: "<p>Si vous lisez ceci, l'envoi de courriels fonctionne.</p>",
+    text: "Si vous lisez ceci, l'envoi de courriels fonctionne.",
+    template: "test",
+  });
+  const last = await prisma.emailLog.findFirst({ where: { to, template: "test" }, orderBy: { createdAt: "desc" } });
+  res.json({ ok, to, status: last?.status ?? (ok ? "sent" : "failed"), error: last?.error ?? null, smtpConfigured: env.smtpEnabled, from: env.EMAIL_FROM });
 });

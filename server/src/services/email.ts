@@ -24,6 +24,8 @@ function getTransporter(): Transporter | null {
       port: env.SMTP_PORT,
       secure: env.SMTP_SECURE === "true",
       auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
     });
   }
   return transporter;
